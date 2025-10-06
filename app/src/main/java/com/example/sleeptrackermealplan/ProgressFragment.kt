@@ -17,6 +17,7 @@ import androidx.navigation.fragment.findNavController
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.example.sleeptrackermealplan.data.DailyReview
 import com.example.sleeptrackermealplan.data.ProgressStats
+import com.example.sleeptrackermealplan.data.ReviewStatus
 import com.example.sleeptrackermealplan.databinding.FragmentProgressBinding
 import com.google.android.material.bottomsheet.BottomSheetDialog
 import java.io.File
@@ -39,7 +40,6 @@ class ProgressFragment : Fragment() {
     private val daysInPast = 180
     private val totalDays = 365
 
-    // --- NEW PHOTO SELECTION LOGIC ---
     private var selectedWeightImageType: String? = null
     private var tempImageUri: Uri? = null
 
@@ -52,7 +52,6 @@ class ProgressFragment : Fragment() {
             tempImageUri?.let { updateWeightImage(it) }
         }
     }
-    // --- END OF NEW LOGIC ---
 
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View {
         _binding = FragmentProgressBinding.inflate(inflater, container, false)
@@ -69,77 +68,13 @@ class ProgressFragment : Fragment() {
         observeViewModel()
     }
 
-    private fun setupWeightJourneyClicks() {
-        binding.startingWeightImage.setOnClickListener {
-            selectedWeightImageType = "start"
-            showPhotoSourceDialog()
-        }
-        binding.currentWeightImage.setOnClickListener {
-            selectedWeightImageType = "current"
-            showPhotoSourceDialog()
-        }
-    }
-
-    // --- NEW FUNCTION TO SHOW THE BOTTOM SHEET ---
-    private fun showPhotoSourceDialog() {
-        val dialog = BottomSheetDialog(requireContext())
-        val view = layoutInflater.inflate(R.layout.bottom_sheet_photo_source, null)
-        dialog.setContentView(view)
-
-        view.findViewById<TextView>(R.id.option_take_photo).setOnClickListener {
-            tempImageUri = createImageUri()
-            cameraLauncher.launch(tempImageUri)
-            dialog.dismiss()
-        }
-
-        view.findViewById<TextView>(R.id.option_choose_gallery).setOnClickListener {
-            galleryLauncher.launch("image/*")
-            dialog.dismiss()
-        }
-        dialog.show()
-    }
-
-    // --- NEW HELPER FUNCTIONS ---
-    private fun createImageUri(): Uri {
-        val image = File(requireContext().cacheDir, "progress_photo_${System.currentTimeMillis()}.png")
-        return FileProvider.getUriForFile(requireContext(), "${requireContext().packageName}.provider", image)
-    }
-
-    private fun updateWeightImage(uri: Uri) {
-        if (selectedWeightImageType == "start") {
-            binding.startingWeightImage.setImageURI(uri)
-        } else if (selectedWeightImageType == "current") {
-            binding.currentWeightImage.setImageURI(uri)
-        }
-    }
-    // --- END OF NEW HELPERS ---
-
-
-    // --- Other Fragment functions (unchanged) ---
-    private fun setupNavigation() {
-        binding.achievementsMoreButton.setOnClickListener {
-            findNavController().navigate(R.id.action_progressFragment_to_achievementsFragment)
-        }
-        binding.btnOpenCalendar.setOnClickListener {
-            showDatePickerDialog()
-        }
-    }
-
+    // --- THIS FUNCTION IS NOW CORRECTED ---
     private fun setupWeeklyReviewCalendar() {
-        calendarDates.clear()
-        val calendar = Calendar.getInstance()
-        calendar.add(Calendar.DAY_OF_YEAR, -daysInPast)
+        // The adapter constructor now only takes the click listener
+        weeklyReviewAdapter = WeeklyReviewAdapter { selectedDate ->
+            // We get the position from the list when we need it
+            val position = calendarDates.indexOf(selectedDate)
 
-        for (i in 0..totalDays) {
-            val isToday = i == daysInPast
-            val status = viewModel.getRandomReviewStatus()
-            calendarDates.add(DailyReview(calendar.clone() as Calendar, status, isSelected = isToday))
-            calendar.add(Calendar.DAY_OF_YEAR, 1)
-        }
-
-        currentlySelectedDate = calendarDates.find { it.isSelected }
-
-        weeklyReviewAdapter = WeeklyReviewAdapter(calendarDates) { selectedDate, position ->
             if (selectedDate == currentlySelectedDate) {
                 val dateString = SimpleDateFormat("MMMM dd, yyyy", Locale.getDefault()).format(selectedDate.calendar.time)
                 val bundle = bundleOf("selectedDate" to dateString)
@@ -158,13 +93,101 @@ class ProgressFragment : Fragment() {
                 currentlySelectedDate = selectedDate
             }
         }
-
         binding.recyclerViewWeeklyReview.adapter = weeklyReviewAdapter
-        val initialPosition = calendarDates.indexOf(currentlySelectedDate)
-        if (initialPosition != -1) {
-            binding.recyclerViewWeeklyReview.scrollToPosition(initialPosition)
+        binding.recyclerViewWeeklyReview.layoutManager = LinearLayoutManager(context, LinearLayoutManager.HORIZONTAL, false)
+    }
+
+    // --- THIS FUNCTION IS NOW CORRECTED ---
+    private fun observeViewModel() {
+        viewModel.progressStats.observe(viewLifecycleOwner) { stats ->
+            updateStatsUI(stats)
         }
-        currentlySelectedDate?.let { updateDateTitle(it) }
+        viewModel.achievements.observe(viewLifecycleOwner) { achievements ->
+            achievementAdapter.submitList(achievements)
+        }
+
+        viewModel.yearlyReviewStatus.observe(viewLifecycleOwner) { statusMap ->
+            calendarDates.clear()
+            val calendar = Calendar.getInstance()
+            calendar.add(Calendar.DAY_OF_YEAR, -daysInPast)
+            val dateFormat = SimpleDateFormat("yyyy-MM-dd", Locale.getDefault())
+
+            for (i in 0..totalDays) {
+                val dateString = dateFormat.format(calendar.time)
+                val status = statusMap[dateString] ?: ReviewStatus.OKAY
+                val isToday = i == daysInPast
+
+                calendarDates.add(DailyReview(calendar.clone() as Calendar, status, isSelected = isToday))
+                calendar.add(Calendar.DAY_OF_YEAR, 1)
+            }
+
+            currentlySelectedDate = calendarDates.find { it.isSelected }
+
+            // Use submitList for ListAdapter, which is more efficient
+            weeklyReviewAdapter.submitList(calendarDates.toList())
+
+            val initialPosition = calendarDates.indexOf(currentlySelectedDate)
+            if (initialPosition != -1) {
+                // We need to scroll after the list has been submitted and drawn
+                binding.recyclerViewWeeklyReview.post {
+                    binding.recyclerViewWeeklyReview.scrollToPosition(initialPosition)
+                }
+            }
+            currentlySelectedDate?.let { updateDateTitle(it) }
+        }
+    }
+
+    // --- All of your other functions are unchanged ---
+
+    private fun setupWeightJourneyClicks() {
+        binding.startingWeightImage.setOnClickListener {
+            selectedWeightImageType = "before"
+            showPhotoSourceDialog()
+        }
+        binding.currentWeightImage.setOnClickListener {
+            selectedWeightImageType = "after"
+            showPhotoSourceDialog()
+        }
+    }
+
+    private fun showPhotoSourceDialog() {
+        val dialog = BottomSheetDialog(requireContext())
+        val view = layoutInflater.inflate(R.layout.bottom_sheet_photo_source, null)
+        dialog.setContentView(view)
+
+        view.findViewById<TextView>(R.id.option_take_photo).setOnClickListener {
+            tempImageUri = createImageUri()
+            cameraLauncher.launch(tempImageUri)
+            dialog.dismiss()
+        }
+
+        view.findViewById<TextView>(R.id.option_choose_gallery).setOnClickListener {
+            galleryLauncher.launch("image/*")
+            dialog.dismiss()
+        }
+        dialog.show()
+    }
+
+    private fun createImageUri(): Uri {
+        val image = File(requireContext().cacheDir, "progress_photo_${System.currentTimeMillis()}.png")
+        return FileProvider.getUriForFile(requireContext(), "${requireContext().packageName}.provider", image)
+    }
+
+    private fun updateWeightImage(uri: Uri) {
+        if (selectedWeightImageType == "before") {
+            binding.startingWeightImage.setImageURI(uri)
+        } else if (selectedWeightImageType == "after") {
+            binding.currentWeightImage.setImageURI(uri)
+        }
+    }
+
+    private fun setupNavigation() {
+        binding.achievementsMoreButton.setOnClickListener {
+            findNavController().navigate(R.id.action_progressFragment_to_achievementsFragment)
+        }
+        binding.btnOpenCalendar.setOnClickListener {
+            showDatePickerDialog()
+        }
     }
 
     private fun showDatePickerDialog() {
@@ -239,18 +262,6 @@ class ProgressFragment : Fragment() {
         }
     }
 
-    private fun observeViewModel() {
-        viewModel.progressStats.observe(viewLifecycleOwner) { stats ->
-            updateStatsUI(stats)
-        }
-        viewModel.achievements.observe(viewLifecycleOwner) { achievements ->
-            achievementAdapter.submitList(achievements)
-        }
-        viewModel.weeklyReview.observe(viewLifecycleOwner) { reviews ->
-            // Logic handled by the RecyclerView
-        }
-    }
-
     private fun updateStatsUI(stats: ProgressStats) {
         binding.stat1Value.text = stats.avgSleepScore.toString()
         binding.stat2Value.text = stats.avgSleepHours.toString()
@@ -262,4 +273,3 @@ class ProgressFragment : Fragment() {
         _binding = null
     }
 }
-

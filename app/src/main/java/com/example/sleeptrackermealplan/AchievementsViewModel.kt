@@ -1,3 +1,5 @@
+// In file: AchievementsViewModel.kt
+
 package com.example.sleeptrackermealplan
 
 import androidx.lifecycle.LiveData
@@ -15,15 +17,15 @@ class AchievementsViewModel : ViewModel() {
     }
 
     private fun loadAchievements() {
-        // In a real app, you'd load this from a database and check against user progress.
-        // For now, we'll use a dummy list with a sleep and meal theme.
+        // TODO: The `isUnlocked` value should be loaded from Firestore in the future.
         _achievements.value = listOf(
             AchievementDetail("early_bird", "Early Bird", "Woke up before 7 AM for 3 days", R.drawable.ic_achievement_moon, true),
             AchievementDetail("night_owl", "Night Owl", "Got 8+ hours of sleep", R.drawable.ic_achievement_moon, true),
             AchievementDetail("sleep_master", "Sleep Master", "7 consecutive days of 8+ hours sleep", R.drawable.ic_achievement_moon, false),
 
             AchievementDetail("healthy_start", "Healthy Start", "Logged a healthy breakfast", R.drawable.ic_achievement_fork_knife, true),
-            AchievementDetail("meal_planner", "Meal Planner", "Planned meals for a full week", R.drawable.ic_achievement_fork_knife, true),
+            // UPDATED ACHIEVEMENT TEXT
+            AchievementDetail("meal_planner", "Meal Plan Streak", "Planned meals for 7 consecutive days", R.drawable.ic_achievement_fork_knife, false),
             AchievementDetail("nutrition_pro", "Nutrition Pro", "Logged 50 healthy meals", R.drawable.ic_achievement_fork_knife, false),
 
             AchievementDetail("one_week_streak", "One Week Streak", "Logged in for 7 days in a row", R.drawable.ic_achievement_calendar_tick, true),

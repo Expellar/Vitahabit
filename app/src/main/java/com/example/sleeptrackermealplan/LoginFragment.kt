@@ -6,16 +6,17 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.Toast
 import androidx.fragment.app.Fragment
+import androidx.fragment.app.viewModels
 import androidx.navigation.fragment.findNavController
 import com.example.sleeptrackermealplan.databinding.FragmentLoginBinding
+import com.example.sleeptrackermealplan.AuthViewModel
 
 class LoginFragment : Fragment() {
     private var _binding: FragmentLoginBinding? = null
     private val binding get() = _binding!!
 
-    // Hardcoded credentials
-    private val correctEmail = "alvan"
-    private val correctPassword = "jomoks"
+    // Get the AuthViewModel
+    private val viewModel: AuthViewModel by viewModels()
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
@@ -29,14 +30,28 @@ class LoginFragment : Fragment() {
         super.onViewCreated(view, savedInstanceState)
 
         binding.nextButton.setOnClickListener {
-            val emailInput = binding.emailField.text.toString().trim()
-            val passwordInput = binding.passwordField.text.toString().trim()
+            val email = binding.emailField.text.toString().trim()
+            val password = binding.passwordField.text.toString().trim()
 
-            if (emailInput == correctEmail && passwordInput == correctPassword) {
+            if (email.isNotEmpty() && password.isNotEmpty()) {
+                viewModel.loginUser(email, password)
+            } else {
+                Toast.makeText(requireContext(), "Please fill in all fields", Toast.LENGTH_SHORT).show()
+            }
+        }
+
+        binding.tabSignUp.setOnClickListener {
+            // This now navigates correctly
+            findNavController().navigate(R.id.action_loginFragment_to_signUpContainerFragment)
+        }
+
+        // Observe the result from the ViewModel
+        viewModel.authResult.observe(viewLifecycleOwner) { result ->
+            if (result.success) {
                 Toast.makeText(requireContext(), "Login Successful!", Toast.LENGTH_SHORT).show()
                 findNavController().navigate(R.id.action_loginFragment_to_checkInFragment)
             } else {
-                Toast.makeText(requireContext(), "Incorrect email or password", Toast.LENGTH_SHORT).show()
+                Toast.makeText(requireContext(), "Login Failed: ${result.error}", Toast.LENGTH_LONG).show()
             }
         }
     }
@@ -46,3 +61,4 @@ class LoginFragment : Fragment() {
         _binding = null
     }
 }
+

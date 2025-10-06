@@ -1,13 +1,15 @@
-package com.example.sleeptrackermealplan
+package com.example.sleeptrackermealplan.data
 
-// Add a unique ID, store timestamp as a Long, and add isLiked status
+import com.google.firebase.firestore.ServerTimestamp
+import java.util.Date
+
 data class Post(
-    val id: String,
-    val userName: String,
-    val userAvatarUrl: String?,
-    val timestamp: Long, // Changed from String to Long
-    val postContent: String,
-    val imageUrl: String?,
-    var isLiked: Boolean = false // Added to track like status
+    val id: String = "",
+    val userId: String = "", // ADD THIS FIELD to link the post to a user
+    val userName: String = "",
+    val userAvatarUrl: String? = null,
+    val postContent: String = "",
+    val imageUrl: String? = null,
+    @ServerTimestamp val timestamp: Date? = null,
+    var isLiked: Boolean = false
 )
-

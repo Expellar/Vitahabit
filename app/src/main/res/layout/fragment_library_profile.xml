@@ -1,5 +1,4 @@
 <?xml version="1.0" encoding="utf-8"?>
-
 <androidx.coordinatorlayout.widget.CoordinatorLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
@@ -24,7 +23,6 @@
             app:layout_scrollFlags="scroll|exitUntilCollapsed|snap"
             app:titleEnabled="false">
 
-            <!-- Toolbar with Back Button -->
             <androidx.appcompat.widget.Toolbar
                 android:id="@+id/toolbar"
                 android:layout_width="match_parent"
@@ -33,7 +31,6 @@
                 app:layout_collapseMode="pin"
                 android:theme="@style/ThemeOverlay.AppCompat.Dark.ActionBar" />
 
-            <!-- Profile Header Section -->
             <androidx.constraintlayout.widget.ConstraintLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -58,23 +55,23 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="8dp"
-                    android:text="Alvan"
                     android:textColor="@android:color/white"
                     android:textSize="20sp"
                     android:textStyle="bold"
                     app:layout_constraintStart_toStartOf="parent"
-                    app:layout_constraintTop_toBottomOf="@id/profile_avatar" />
+                    app:layout_constraintTop_toBottomOf="@id/profile_avatar"
+                    tools:text="Alvan" />
 
                 <TextView
                     android:id="@+id/profile_username"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="\@alvan_c"
                     android:textColor="@android:color/darker_gray"
                     app:layout_constraintStart_toStartOf="parent"
-                    app:layout_constraintTop_toBottomOf="@id/profile_name" />
+                    app:layout_constraintTop_toBottomOf="@id/profile_name"
+                    tools:text="\@alvan_c" />
 
-                <!-- Stats Section -->
+                <!-- ✅ FIXED: Stats Section -->
                 <LinearLayout
                     android:id="@+id/stats_layout"
                     android:layout_width="0dp"
@@ -88,16 +85,15 @@
                     app:layout_constraintTop_toTopOf="@id/profile_avatar">
 
                     <TextView
+                        android:id="@+id/posts_stat"
                         style="@style/ProfileStat"
-                        android:text="15\nPosts" />
+                        tools:text="15\nPosts" />
 
                     <TextView
+                        android:id="@+id/likes_stat"
                         style="@style/ProfileStat"
-                        android:text="256\nFollowers" />
+                        tools:text="256\nLikes" />
 
-                    <TextView
-                        style="@style/ProfileStat"
-                        android:text="120\nFollowing" />
                 </LinearLayout>
 
                 <com.google.android.material.button.MaterialButton
@@ -117,7 +113,6 @@
 
         </com.google.android.material.appbar.CollapsingToolbarLayout>
 
-        <!-- Tabs for Posts and Likes -->
         <com.google.android.material.tabs.TabLayout
             android:id="@+id/tab_layout"
             android:layout_width="match_parent"
@@ -125,15 +120,10 @@
             android:background="#212121"
             app:tabIndicatorColor="@color/white"
             app:tabTextColor="@android:color/darker_gray"
-            app:tabSelectedTextColor="@android:color/white">
-
-            <!-- Note: TabItem content will be set dynamically by TabLayoutMediator in Kotlin -->
-
-        </com.google.android.material.tabs.TabLayout>
+            app:tabSelectedTextColor="@android:color/white" />
 
     </com.google.android.material.appbar.AppBarLayout>
 
-    <!-- Content Area (for posts or liked items) -->
     <androidx.viewpager2.widget.ViewPager2
         android:id="@+id/view_pager"
         android:layout_width="match_parent"

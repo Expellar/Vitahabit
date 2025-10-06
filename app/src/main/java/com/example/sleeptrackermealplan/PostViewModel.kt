@@ -3,60 +3,54 @@ package com.example.sleeptrackermealplan
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
-import java.util.UUID
+import androidx.lifecycle.viewModelScope
+import com.example.sleeptrackermealplan.data.Post
+import com.example.sleeptrackermealplan.repository.PostRepository
+import kotlinx.coroutines.launch
 
 class PostViewModel : ViewModel() {
 
-    private val _posts = MutableLiveData<List<Post>>() // Use immutable List
+    private val repository = PostRepository()
+
+    private val _posts = MutableLiveData<List<Post>>()
     val posts: LiveData<List<Post>> = _posts
 
     init {
-        val initialPosts = listOf(
-            Post(
-                id = UUID.randomUUID().toString(),
-                userName = "Carlo",
-                userAvatarUrl = "https://placehold.co/100x100/EFEFEF/AAAAAA&text=A",
-                timestamp = System.currentTimeMillis() - 7200000,
-                postContent = "Welcome to the community! This is the first post.",
-                imageUrl = null,
-                isLiked = true
-            ),
-            Post(
-                id = UUID.randomUUID().toString(),
-                userName = "Jane Doe",
-                userAvatarUrl = "https://placehold.co/100x100/EFEFEF/AAAAAA&text=J",
-                timestamp = System.currentTimeMillis() - 86400000,
-                postContent = "Just tried a new healthy recipe, it was delicious.",
-                imageUrl = "https://placehold.co/600x400/CCCCCC/AAAAAA&text=Food+Image",
-                isLiked = false
-            )
-        )
-        _posts.value = initialPosts
+        loadPosts()
+    }
+
+    private fun loadPosts() {
+        viewModelScope.launch {
+            _posts.value = repository.getAllPosts()
+        }
     }
 
     fun addPost(post: Post) {
-        val currentPosts = _posts.value ?: emptyList()
-        // Add the new post to a new list
-        _posts.value = listOf(post) + currentPosts
+        viewModelScope.launch {
+            repository.addPost(post)
+            loadPosts() // Refresh the list after adding
+        }
     }
 
-    /**
-     * Toggles the like status by creating a new list with the updated post.
-     * This is the corrected, immutable approach.
-     */
-    fun toggleLikeStatus(postId: String) {
-        val currentPosts = _posts.value ?: return
+    // --- THIS FUNCTION WAS MISSING ---
+    fun toggleLike(postId: String) {
+        val currentList = _posts.value ?: return
 
         // Create a new list with the updated item
-        val updatedPosts = currentPosts.map { post ->
+        val newList = currentList.map { post ->
             if (post.id == postId) {
-                // Use copy() to create a new Post object with the isLiked value flipped
+                // Return a new copy of the post with the liked status toggled
                 post.copy(isLiked = !post.isLiked)
             } else {
+                // Return the original post if it's not the one we're looking for
                 post
             }
         }
-        _posts.value = updatedPosts
+        // Update the LiveData with the new list to trigger a UI refresh
+        _posts.value = newList
+
+        // In a real app, you would also update this in your repository/database
+        // viewModelScope.launch { repository.updateLikeStatus(postId, newStatus) }
     }
 }
 

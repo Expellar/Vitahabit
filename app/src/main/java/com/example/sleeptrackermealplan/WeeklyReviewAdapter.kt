@@ -5,6 +5,8 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.TextView
 import androidx.core.content.ContextCompat
+import androidx.recyclerview.widget.DiffUtil
+import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
 import com.example.sleeptrackermealplan.data.DailyReview
 import com.example.sleeptrackermealplan.data.ReviewStatus
@@ -12,9 +14,8 @@ import java.text.SimpleDateFormat
 import java.util.Locale
 
 class WeeklyReviewAdapter(
-    private val dates: List<DailyReview>,
-    private val onItemClicked: (DailyReview, Int) -> Unit
-) : RecyclerView.Adapter<WeeklyReviewAdapter.DateViewHolder>() {
+    private val onItemClicked: (DailyReview) -> Unit
+) : ListAdapter<DailyReview, WeeklyReviewAdapter.DateViewHolder>(DailyReviewDiffCallback()) {
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): DateViewHolder {
         val view = LayoutInflater.from(parent.context)
@@ -23,14 +24,12 @@ class WeeklyReviewAdapter(
     }
 
     override fun onBindViewHolder(holder: DateViewHolder, position: Int) {
-        val date = dates[position]
+        val date = getItem(position)
         holder.bind(date)
         holder.itemView.setOnClickListener {
-            onItemClicked(date, position)
+            onItemClicked(date)
         }
     }
-
-    override fun getItemCount(): Int = dates.size
 
     class DateViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
         private val dayOfWeekText: TextView = itemView.findViewById(R.id.text_day_of_week)
@@ -45,7 +44,6 @@ class WeeklyReviewAdapter(
             dayOfWeekText.text = dayFormat.format(dailyReview.calendar.time)
             dateText.text = dateFormat.format(dailyReview.calendar.time)
 
-            // --- THIS IS THE NEW LOGIC TO CHANGE APPEARANCE ---
             if (dailyReview.isSelected) {
                 container.setBackgroundResource(R.drawable.bg_date_selected)
                 dayOfWeekText.setTextColor(ContextCompat.getColor(itemView.context, android.R.color.black))
@@ -55,7 +53,6 @@ class WeeklyReviewAdapter(
                 dayOfWeekText.setTextColor(ContextCompat.getColor(itemView.context, android.R.color.white))
                 dateText.setTextColor(ContextCompat.getColor(itemView.context, android.R.color.white))
             }
-            // --- END OF NEW LOGIC ---
 
             val dotDrawable = when (dailyReview.status) {
                 ReviewStatus.GOOD -> R.drawable.dot_good
@@ -67,3 +64,12 @@ class WeeklyReviewAdapter(
     }
 }
 
+class DailyReviewDiffCallback : DiffUtil.ItemCallback<DailyReview>() {
+    override fun areItemsTheSame(oldItem: DailyReview, newItem: DailyReview): Boolean {
+        return oldItem.calendar.timeInMillis == newItem.calendar.timeInMillis
+    }
+
+    override fun areContentsTheSame(oldItem: DailyReview, newItem: DailyReview): Boolean {
+        return oldItem == newItem
+    }
+}

@@ -7,7 +7,6 @@ import android.view.ViewGroup
 import androidx.fragment.app.Fragment
 import androidx.navigation.fragment.findNavController
 import com.example.sleeptrackermealplan.databinding.FragmentCommunityPostBinding
-import com.google.android.material.tabs.TabLayoutMediator
 
 class CommunityFragment : Fragment() {
 
@@ -25,25 +24,18 @@ class CommunityFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        // --- Handle Toolbar Back Button ---
         binding.toolbar.setNavigationOnClickListener {
-            // This tells the NavController to go back to the previous fragment in the stack
             findNavController().popBackStack()
         }
 
-        // --- Setup ViewPager and Tabs ---
-        val pagerAdapter = CommunityPagerAdapter(this)
-        binding.viewPager.adapter = pagerAdapter
+        // --- ✅ FIXED: Setup a single list of posts ---
+        // We add the PostListFragment directly to the container in the XML.
+        if (savedInstanceState == null) {
+            childFragmentManager.beginTransaction()
+                .replace(R.id.fragment_container, PostListFragment.newInstance("all_posts"))
+                .commit()
+        }
 
-        TabLayoutMediator(binding.tabLayout, binding.viewPager) { tab, position ->
-            tab.text = when (position) {
-                0 -> "For You"
-                1 -> "Following"
-                else -> null
-            }
-        }.attach()
-
-        // --- Handle Floating Action Button click ---
         binding.fabCreatePost.setOnClickListener {
             findNavController().navigate(R.id.action_communityFragment_to_createPostFragment)
         }
@@ -54,4 +46,3 @@ class CommunityFragment : Fragment() {
         _binding = null
     }
 }
-

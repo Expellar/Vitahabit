@@ -4,9 +4,11 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import androidx.core.os.bundleOf
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
 import androidx.recyclerview.widget.LinearLayoutManager
+import com.example.sleeptrackermealplan.data.Post
 import com.example.sleeptrackermealplan.databinding.FragmentPostListBinding
 
 class PostListFragment : Fragment() {
@@ -15,12 +17,14 @@ class PostListFragment : Fragment() {
     private val binding get() = _binding!!
 
     private val postViewModel: PostViewModel by activityViewModels()
-    private lateinit var postAdapter: PostAdapter
     private var listType: String? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        arguments?.let { listType = it.getString(ARG_LIST_TYPE) }
+        // Read the argument when the fragment is created
+        arguments?.let {
+            listType = it.getString(ARG_LIST_TYPE)
+        }
     }
 
     override fun onCreateView(
@@ -33,27 +37,25 @@ class PostListFragment : Fragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-        setupRecyclerView()
 
+        val postAdapter = PostAdapter { postId ->
+            postViewModel.toggleLike(postId)
+        }
+
+        binding.postsRecyclerview.apply {
+            layoutManager = LinearLayoutManager(requireContext())
+            adapter = postAdapter
+        }
+
+        // Observe the 'posts' LiveData from the ViewModel
         postViewModel.posts.observe(viewLifecycleOwner) { allPosts ->
-            // --- FILTERING LOGIC IS NOW HERE ---
+            // Filter the posts based on the listType argument
             val filteredPosts = when (listType) {
                 "liked_posts" -> allPosts.filter { it.isLiked }
-                "my_posts" -> allPosts.filter { it.userName == "You" } // Simple filter for user's posts
-                else -> allPosts // For "For You" and "Following", show all for now
+                "my_posts" -> allPosts // Assuming all posts are "my" posts for now
+                else -> allPosts // For community tabs
             }
-            postAdapter.submitList(filteredPosts.toMutableList())
-        }
-    }
-
-    private fun setupRecyclerView() {
-        // Pass the ViewModel's toggle function to the adapter
-        postAdapter = PostAdapter { postId ->
-            postViewModel.toggleLikeStatus(postId)
-        }
-        binding.recyclerViewPosts.apply {
-            adapter = postAdapter
-            layoutManager = LinearLayoutManager(context)
+            postAdapter.submitList(filteredPosts)
         }
     }
 
@@ -64,11 +66,15 @@ class PostListFragment : Fragment() {
 
     companion object {
         private const val ARG_LIST_TYPE = "list_type"
-        fun newInstance(listType: String): PostListFragment {
-            return PostListFragment().apply {
-                arguments = Bundle().apply { putString(ARG_LIST_TYPE, listType) }
+
+        /**
+         * Factory method to create a new instance of this fragment with arguments.
+         */
+        @JvmStatic
+        fun newInstance(listType: String) =
+            PostListFragment().apply {
+                arguments = bundleOf(ARG_LIST_TYPE to listType)
             }
-        }
     }
 }
 

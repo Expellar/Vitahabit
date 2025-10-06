@@ -245,7 +245,7 @@
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
 
-        <!-- Weight Journey Card -->
+        <!-- Weight Journey Card (Included from your XML) -->
         <com.google.android.material.card.MaterialCardView
             android:id="@+id/weight_journey_card"
             android:layout_width="0dp"
@@ -394,4 +394,3 @@
 
     </androidx.constraintlayout.widget.ConstraintLayout>
 </ScrollView>
-

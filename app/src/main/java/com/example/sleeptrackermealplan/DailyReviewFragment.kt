@@ -5,13 +5,18 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import androidx.fragment.app.Fragment
+import androidx.fragment.app.viewModels
 import androidx.navigation.fragment.findNavController
 import com.example.sleeptrackermealplan.databinding.FragmentDailyReviewBinding
+import java.text.SimpleDateFormat
+import java.util.Locale
 
 class DailyReviewFragment : Fragment() {
 
     private var _binding: FragmentDailyReviewBinding? = null
     private val binding get() = _binding!!
+
+    private val viewModel: DailyReviewViewModel by viewModels()
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
@@ -24,20 +29,31 @@ class DailyReviewFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        // Get the date passed from the ProgressFragment
-        val selectedDate = arguments?.getString("selectedDate") ?: "Review"
+        val dateString = arguments?.getString("selectedDate") ?: ""
+        val parser = SimpleDateFormat("MMMM dd, yyyy", Locale.getDefault())
+        val date = parser.parse(dateString)
 
-        // Setup Toolbar
-        binding.toolbar.title = "Review for $selectedDate"
+        binding.toolbar.title = "Review for $dateString"
         binding.toolbar.setNavigationOnClickListener {
             findNavController().popBackStack()
         }
 
-        // TODO: Load and display the actual data for the selected date
-        // For now, we'll just show placeholder data.
-        binding.textSleepScoreValue.text = "85"
-        binding.textCalorieIntakeValue.text = "2,100 kcal"
-        binding.textHealthyMealsValue.text = "3 / 3"
+        if (date != null) {
+            viewModel.loadDataForDate(date)
+        }
+
+        observeViewModel()
+    }
+
+    private fun observeViewModel() {
+        viewModel.dailySummary.observe(viewLifecycleOwner) { summary ->
+            binding.textSleepScoreValue.text = summary.sleepScore.toString()
+            binding.textCalorieIntakeValue.text = "${summary.calorieIntake} kcal"
+
+            // Format the new counts into a single string
+            val mealText = "B: ${summary.breakfastCount}, L: ${summary.lunchCount}, D: ${summary.dinnerCount}"
+            binding.textHealthyMealsValue.text = mealText
+        }
     }
 
     override fun onDestroyView() {

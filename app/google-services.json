@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "926721645663",
+    "project_id": "sleeptrackermealplan",
+    "storage_bucket": "sleeptrackermealplan.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:926721645663:android:ce84e0b07c3bad4b7a4fea",
+        "android_client_info": {
+          "package_name": "com.example.sleeptrackermealplan"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAuUjpOAIB-WbNunSucpzG98jfijolesCs"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

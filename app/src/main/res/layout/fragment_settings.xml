@@ -14,7 +14,6 @@
         android:layout_height="wrap_content"
         android:paddingBottom="24dp">
 
-        <!-- Title -->
         <TextView
             android:id="@+id/settings_title"
             android:layout_width="wrap_content"
@@ -28,7 +27,6 @@
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toTopOf="parent" />
 
-        <!-- Divider -->
         <View
             android:id="@+id/divider"
             android:layout_width="0dp"
@@ -39,8 +37,6 @@
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toBottomOf="@id/settings_title" />
-
-        <!-- Settings Items -->
 
         <TextView
             android:id="@+id/setting_profile"
@@ -55,17 +51,6 @@
             app:layout_constraintTop_toBottomOf="@id/divider" />
 
         <TextView
-            android:id="@+id/setting_units"
-            style="@style/SettingsItemStyle"
-            android:layout_width="0dp"
-            android:layout_marginHorizontal="16dp"
-            android:text="Units of Measurement"
-            app:drawableStartCompat="@drawable/ic_units"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@id/setting_profile" />
-
-        <TextView
             android:id="@+id/setting_notifications"
             style="@style/SettingsItemStyle"
             android:layout_width="0dp"
@@ -74,7 +59,7 @@
             app:drawableStartCompat="@drawable/ic_notifications"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@id/setting_units" />
+            app:layout_constraintTop_toBottomOf="@id/setting_profile" />
 
         <TextView
             android:id="@+id/setting_sound"
@@ -88,29 +73,6 @@
             app:layout_constraintTop_toBottomOf="@id/setting_notifications" />
 
         <TextView
-            android:id="@+id/setting_reminders"
-            style="@style/SettingsItemStyle"
-            android:layout_width="0dp"
-            android:layout_marginHorizontal="16dp"
-            android:text="Reminders"
-            app:drawableStartCompat="@drawable/ic_reminders"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@id/setting_sound" />
-
-        <TextView
-            android:id="@+id/setting_appearance"
-            style="@style/SettingsItemStyle"
-            android:layout_width="0dp"
-            android:layout_marginHorizontal="16dp"
-            android:text="Appearance"
-            app:drawableStartCompat="@drawable/ic_theme"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@id/setting_reminders" />
-
-        <!-- Log Out -->
-        <TextView
             android:id="@+id/setting_logout"
             style="@style/SettingsItemStyle"
             android:layout_width="0dp"
@@ -120,9 +82,7 @@
             app:drawableStartCompat="@drawable/ic_logout"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@id/setting_appearance" />
-
-        <!-- Arrow for profile (example) -->
+            app:layout_constraintTop_toBottomOf="@id/setting_sound" />
 
         <ImageView
             android:id="@+id/button_my_profile"
@@ -130,11 +90,8 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="86dp"
             android:layout_marginEnd="28dp"
-            android:layout_marginBottom="473dp"
-            app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintTop_toTopOf="parent"
-            app:layout_constraintVertical_bias="0.0"
             app:srcCompat="@drawable/ic_arrow_forward_white" />
 
         <ImageView
@@ -143,63 +100,28 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="44dp"
             android:layout_marginEnd="28dp"
-            android:layout_marginBottom="381dp"
-            app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintTop_toBottomOf="@+id/button_my_profile"
-            app:layout_constraintVertical_bias="0.0"
             app:srcCompat="@drawable/ic_arrow_forward_white" />
 
         <ImageView
             android:id="@+id/button_my_profile5"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="290dp"
+            android:layout_marginTop="44dp"
             android:layout_marginEnd="28dp"
-            android:layout_marginBottom="317dp"
-            app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintTop_toTopOf="parent"
-            app:layout_constraintVertical_bias="0.0"
+            app:layout_constraintTop_toBottomOf="@+id/button_my_profile3"
             app:srcCompat="@drawable/ic_arrow_forward_white" />
 
         <ImageView
             android:id="@+id/button_my_profile7"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="358dp"
+            android:layout_marginTop="44dp"
             android:layout_marginEnd="28dp"
-            android:layout_marginBottom="273dp"
-            app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintTop_toTopOf="parent"
-            app:layout_constraintVertical_bias="0.0"
-            app:srcCompat="@drawable/ic_arrow_forward_white" />
-
-        <ImageView
-            android:id="@+id/button_my_profile8"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="426dp"
-            android:layout_marginEnd="28dp"
-            android:layout_marginBottom="229dp"
-            app:layout_constraintBottom_toBottomOf="parent"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintTop_toTopOf="parent"
-            app:layout_constraintVertical_bias="0.0"
-            app:srcCompat="@drawable/ic_arrow_forward_white" />
-
-        <ImageView
-            android:id="@+id/button_my_profile4"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="222dp"
-            android:layout_marginEnd="28dp"
-            android:layout_marginBottom="361dp"
-            app:layout_constraintBottom_toBottomOf="parent"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintTop_toTopOf="parent"
-            app:layout_constraintVertical_bias="0.0"
+            app:layout_constraintTop_toBottomOf="@+id/button_my_profile5"
             app:srcCompat="@drawable/ic_arrow_forward_white" />
 
     </androidx.constraintlayout.widget.ConstraintLayout>

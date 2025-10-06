@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<network-security-config>
+    <!-- This rule allows the app to connect to the imgbb API. -->
+    <domain-config cleartextTrafficPermitted="true">
+        <domain includeSubdomains="true">api.imgbb.com</domain>
+    </domain-config>
+</network-security-config>

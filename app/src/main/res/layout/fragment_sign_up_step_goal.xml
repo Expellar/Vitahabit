@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:gravity="center"
+    android:padding="24dp"
+    android:background="#1C1C1E">
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="WHAT'S YOUR GOAL?"
+        android:textColor="@android:color/white"
+        android:textSize="22sp"
+        android:textStyle="bold"
+        android:layout_marginBottom="24dp"/>
+
+    <Button android:id="@+id/button_goal_1" style="@style/SignUpOptionButton" android:text="Improve Sleep Quality"/>
+    <Button android:id="@+id/button_goal_2" style="@style/SignUpOptionButton" android:text="Eat Healthier"/>
+    <Button android:id="@+id/button_goal_3" style="@style/SignUpOptionButton" android:text="Manage Weight"/>
+    <Button android:id="@+id/button_goal_4" style="@style/SignUpOptionButton" android:text="Build Consistent Habits"/>
+
+</LinearLayout>

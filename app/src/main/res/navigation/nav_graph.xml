@@ -5,7 +5,7 @@
     android:id="@+id/nav_graph"
     app:startDestination="@id/welcomeFragment">
 
-    <!-- Step 1: Welcome Screen -->
+    <!-- ... WelcomeFragment ... -->
     <fragment
         android:id="@+id/welcomeFragment"
         android:name="com.example.sleeptrackermealplan.WelcomeFragment"
@@ -16,7 +16,7 @@
             app:destination="@id/loginFragment" />
     </fragment>
 
-    <!-- Step 2: Login Screen -->
+
     <fragment
         android:id="@+id/loginFragment"
         android:name="com.example.sleeptrackermealplan.LoginFragment"
@@ -24,10 +24,31 @@
         tools:layout="@layout/fragment_login">
         <action
             android:id="@+id/action_loginFragment_to_checkInFragment"
-            app:destination="@id/checkInFragment" />
+            app:destination="@id/checkInFragment"
+            app:popUpTo="@id/nav_graph"
+            app:popUpToInclusive="true" />
+        <!-- THIS ACTION NOW GOES DIRECTLY TO THE CONTAINER -->
+        <action
+            android:id="@+id/action_loginFragment_to_signUpContainerFragment"
+            app:destination="@id/signUpContainerFragment" />
     </fragment>
 
-    <!-- Step 3: Check-in Screen -->
+    <!-- The simple SignUpFragment is now REMOVED -->
+
+    <!-- The Multi-Step Questionnaire is now the only sign-up destination -->
+    <fragment
+        android:id="@+id/signUpContainerFragment"
+        android:name="com.example.sleeptrackermealplan.SignUpContainerFragment"
+        android:label="Sign Up Details"
+        tools:layout="@layout/fragment_sign_up_container">
+        <action
+            android:id="@+id/action_signUpContainerFragment_to_checkInFragment"
+            app:destination="@id/checkInFragment"
+            app:popUpTo="@id/nav_graph"
+            app:popUpToInclusive="true" />
+    </fragment>
+
+    <!-- ... CheckInFragment and the include tag ... -->
     <fragment
         android:id="@+id/checkInFragment"
         android:name="com.example.sleeptrackermealplan.CheckinFragment"
@@ -40,7 +61,7 @@
             app:popUpToInclusive="true" />
     </fragment>
 
-    <!-- Step 4: Include the entire main application navigation graph -->
     <include app:graph="@navigation/nav_graph_main_tabs" />
 
 </navigation>
+

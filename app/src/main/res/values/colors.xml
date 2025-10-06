@@ -12,4 +12,5 @@
     <color name="grey">#FF808080</color>
     <color name="gray_text">#FF666666</color>
     <color name="orange_background">#FFFB8C00</color>
+    <color name="dark_card_background">#2C2C2C</color>
 </resources>

@@ -167,6 +167,15 @@
         <item name="android:textStyle">bold</item>
     </style>
 
+    <style name="SignUpOptionButton" parent="Widget.MaterialComponents.Button.OutlinedButton">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:textColor">@android:color/white</item>
+        <item name="strokeColor">#555555</item>
+        <item name="android:padding">16dp</item>
+        <item name="android:layout_marginBottom">12dp</item>
+        <item name="cornerRadius">12dp</item>
+    </style>
 
 
 </resources>

@@ -1,8 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <androidx.recyclerview.widget.RecyclerView xmlns:android="http://schemas.android.com/apk/res/android"
-    android:id="@+id/recycler_view_posts"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/posts_recyclerview"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
+    android:background="#212121"
     android:clipToPadding="false"
     android:paddingTop="8dp"
-    android:paddingBottom="8dp"/>
+    tools:context=".PostListFragment"
+    tools:listitem="@layout/item_post" />
+
