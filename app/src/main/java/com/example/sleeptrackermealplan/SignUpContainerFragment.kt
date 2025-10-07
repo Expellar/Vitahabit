@@ -85,9 +85,9 @@ class SignUpContainerFragment : Fragment() {
             return when (position) {
                 0 -> SignUpStepCredentialsFragment() // New first step
                 1 -> SignUpStepGenderFragment()
-                2 -> SignUpStepBirthDateFragment() // Changed from Age to BirthDate
-                3 -> SignUpStepGoalFragment()
-                4 -> SignUpStepSleepChallengeFragment()
+                2 -> SignUpStepBirthDateFragment()
+                3 -> SignUpStepSleepChallengeFragment()
+                4 -> SignUpStepGoalFragment()
                 5 -> SignUpStepWakeUpFragment()
                 6 -> SignUpStepMealChallengeFragment()
                 7 -> SignUpStepIntakeFragment()
