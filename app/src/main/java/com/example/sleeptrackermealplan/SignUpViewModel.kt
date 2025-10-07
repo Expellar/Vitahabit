@@ -9,7 +9,7 @@ class SignUpViewModel : ViewModel() {
 
     // User Profile Data
     var gender: String? = null
-    var birthDate: String? = null // Changed from 'age'
+    var birthDate: String? = null
     var goal: String? = null
     var sleepChallenge: String? = null
     var mealChallenge: String? = null

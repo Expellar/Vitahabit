@@ -23,7 +23,6 @@ class SignUpStepCredentialsFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        // Save the input to the ViewModel as the user types
         binding.emailField.doAfterTextChanged {
             viewModel.email = it.toString().trim()
         }

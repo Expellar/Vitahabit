@@ -70,7 +70,6 @@ class SettingsFragment : Fragment() {
     private fun performLogout() {
         Firebase.auth.signOut()
 
-        // IMPORTANT: Replace "YourAuthActivity" with the real name of your login activity
         val intent = Intent(requireActivity(), MainActivity::class.java)
         intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
         startActivity(intent)

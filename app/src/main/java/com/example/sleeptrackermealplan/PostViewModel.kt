@@ -32,7 +32,6 @@ class PostViewModel : ViewModel() {
         }
     }
 
-    // --- THIS FUNCTION WAS MISSING ---
     fun toggleLike(postId: String) {
         val currentList = _posts.value ?: return
 
@@ -49,8 +48,6 @@ class PostViewModel : ViewModel() {
         // Update the LiveData with the new list to trigger a UI refresh
         _posts.value = newList
 
-        // In a real app, you would also update this in your repository/database
-        // viewModelScope.launch { repository.updateLikeStatus(postId, newStatus) }
     }
 }
 

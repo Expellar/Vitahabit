@@ -15,7 +15,6 @@ class LoginFragment : Fragment() {
     private var _binding: FragmentLoginBinding? = null
     private val binding get() = _binding!!
 
-    // Get the AuthViewModel
     private val viewModel: AuthViewModel by viewModels()
 
     override fun onCreateView(
@@ -41,11 +40,9 @@ class LoginFragment : Fragment() {
         }
 
         binding.tabSignUp.setOnClickListener {
-            // This now navigates correctly
             findNavController().navigate(R.id.action_loginFragment_to_signUpContainerFragment)
         }
 
-        // Observe the result from the ViewModel
         viewModel.authResult.observe(viewLifecycleOwner) { result ->
             if (result.success) {
                 Toast.makeText(requireContext(), "Login Successful!", Toast.LENGTH_SHORT).show()

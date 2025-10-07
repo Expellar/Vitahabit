@@ -43,7 +43,6 @@ class AchievementsFragment : Fragment() {
     private fun setupRecyclerView() {
         achievementAdapter = FullAchievementAdapter()
         binding.achievementsRecyclerview.apply {
-            // Use a GridLayoutManager to display items in a grid, like the Figma design
             layoutManager = GridLayoutManager(context, 3) // 3 columns
             adapter = achievementAdapter
         }

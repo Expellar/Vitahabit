@@ -19,15 +19,12 @@ class MainActivity : AppCompatActivity() {
         val bottomNav = findViewById<BottomNavigationView>(R.id.bottomNavigationView)
         bottomNav.setupWithNavController(navController)
 
-        // 👇 This logic is now updated to include the sign-up flow
         navController.addOnDestinationChangedListener { _, destination, _ ->
             when (destination.id) {
-                // List all screens that should HIDE the bottom nav
                 R.id.welcomeFragment,
                 R.id.loginFragment,
                 R.id.checkInFragment,
                 R.id.signUpContainerFragment -> bottomNav.isVisible = false
-                // Show it for all other screens
                 else -> bottomNav.isVisible = true
             }
         }

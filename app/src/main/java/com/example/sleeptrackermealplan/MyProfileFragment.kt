@@ -39,9 +39,6 @@ class MyProfileFragment : Fragment() {
     private fun loadUserProfile() {
         // In the future, you would load real user data from a database or API here.
         // For now, it just uses the placeholder data from the XML.
-        // Example:
-        // binding.profileName.text = user.name
-        // binding.followerCount.text = user.followers.toString()
     }
 
 

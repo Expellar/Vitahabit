@@ -34,7 +34,6 @@ class CheckinFragment : Fragment() {
 
         // --- Navigation Logic ---
         binding.nextButton.setOnClickListener {
-            // ✅ FIX: This line is now active and will perform the navigation.
             findNavController().navigate(R.id.action_checkInFragment_to_main_tabs)
         }
 

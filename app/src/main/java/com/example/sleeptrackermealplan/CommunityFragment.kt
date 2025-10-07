@@ -28,8 +28,6 @@ class CommunityFragment : Fragment() {
             findNavController().popBackStack()
         }
 
-        // --- ✅ FIXED: Setup a single list of posts ---
-        // We add the PostListFragment directly to the container in the XML.
         if (savedInstanceState == null) {
             childFragmentManager.beginTransaction()
                 .replace(R.id.fragment_container, PostListFragment.newInstance("all_posts"))

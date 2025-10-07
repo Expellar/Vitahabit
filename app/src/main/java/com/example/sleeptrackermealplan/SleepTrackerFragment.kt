@@ -107,7 +107,6 @@ class SleepTrackerFragment : Fragment() {
         }
     }
 
-    // --- Sound Option Logic (Unchanged) ---
     private fun setupSoundOptions() {
         binding.optionNature.setOnClickListener { handleSoundSelection(it, R.raw.nature) }
         binding.optionRain.setOnClickListener { handleSoundSelection(it, R.raw.rain) }
@@ -151,7 +150,6 @@ class SleepTrackerFragment : Fragment() {
         }
     }
 
-    // --- Calendar Logic (Unchanged) ---
     private fun setupCalendar() {
         calendarDates.clear()
         val calendar = Calendar.getInstance().apply { add(Calendar.DAY_OF_YEAR, -daysInPast) }

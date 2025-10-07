@@ -28,7 +28,6 @@ class EditProfileFragment : Fragment() {
         }
     }
 
-    // This will hold the URL of the avatar the user picks.
     private var selectedAvatarUrl: String? = null
 
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View {

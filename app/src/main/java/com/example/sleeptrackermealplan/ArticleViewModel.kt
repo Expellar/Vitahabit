@@ -15,7 +15,6 @@ class ArticleViewModel : ViewModel() {
     }
 
     private fun loadArticles() {
-        // In a real app, you would fetch these from a server or a local database.
         val sampleArticles = listOf(
             Article(
                 title = "15 Tips to Sleep Better at Night",

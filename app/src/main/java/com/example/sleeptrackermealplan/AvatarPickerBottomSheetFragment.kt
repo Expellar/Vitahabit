@@ -18,7 +18,7 @@ class AvatarPickerBottomSheetFragment(
     private var _binding: BottomSheetAvatarPickerBinding? = null
     private val binding get() = _binding!!
 
-    // A list of high-quality, stable avatar URLs
+    // A list of high-quality, stable avatar URLs will change in the future
     private val avatarUrls = listOf(
         "https://images.pexels.com/photos/1036623/pexels-photo-1036623.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=2",
         "https://images.pexels.com/photos/837358/pexels-photo-837358.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=2",
@@ -36,7 +36,7 @@ class AvatarPickerBottomSheetFragment(
         super.onViewCreated(view, savedInstanceState)
         val avatarAdapter = AvatarAdapter(avatarUrls) { selectedUrl ->
             onAvatarSelected(selectedUrl)
-            dismiss() // Close the bottom sheet after selection
+            dismiss()
         }
         binding.avatarRecyclerview.layoutManager = GridLayoutManager(context, 3)
         binding.avatarRecyclerview.adapter = avatarAdapter

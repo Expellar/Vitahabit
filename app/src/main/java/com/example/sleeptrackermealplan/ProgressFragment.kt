@@ -68,11 +68,8 @@ class ProgressFragment : Fragment() {
         observeViewModel()
     }
 
-    // --- THIS FUNCTION IS NOW CORRECTED ---
     private fun setupWeeklyReviewCalendar() {
-        // The adapter constructor now only takes the click listener
         weeklyReviewAdapter = WeeklyReviewAdapter { selectedDate ->
-            // We get the position from the list when we need it
             val position = calendarDates.indexOf(selectedDate)
 
             if (selectedDate == currentlySelectedDate) {
@@ -97,7 +94,6 @@ class ProgressFragment : Fragment() {
         binding.recyclerViewWeeklyReview.layoutManager = LinearLayoutManager(context, LinearLayoutManager.HORIZONTAL, false)
     }
 
-    // --- THIS FUNCTION IS NOW CORRECTED ---
     private fun observeViewModel() {
         viewModel.progressStats.observe(viewLifecycleOwner) { stats ->
             updateStatsUI(stats)
@@ -137,7 +133,6 @@ class ProgressFragment : Fragment() {
         }
     }
 
-    // --- All of your other functions are unchanged ---
 
     private fun setupWeightJourneyClicks() {
         binding.startingWeightImage.setOnClickListener {

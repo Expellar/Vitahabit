@@ -14,7 +14,6 @@ import java.util.*
 
 class MealRemindersFragment : Fragment() {
 
-    // Using view binding to safely access views
     private var _binding: FragmentMealRemindersBinding? = null
     private val binding get() = _binding!!
 
@@ -29,12 +28,10 @@ class MealRemindersFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        // Set up the back button to navigate to the previous screen
         binding.imageBack.setOnClickListener {
             findNavController().navigateUp()
         }
 
-        // Set up click listeners for each time TextView to show the time picker
         setupTimePicker(binding.textTimeBreakfast)
         setupTimePicker(binding.textTimeLunch)
         setupTimePicker(binding.textTimeDinner)

@@ -40,7 +40,6 @@ class SignUpContainerFragment : Fragment() {
             if (currentItem < totalItems - 1) {
                 binding.viewPager.currentItem = currentItem + 1
             } else {
-                // This is the final step. All data has been collected.
                 val email = signUpViewModel.email
                 val password = signUpViewModel.password
 
@@ -50,7 +49,6 @@ class SignUpContainerFragment : Fragment() {
                     return@setOnClickListener
                 }
 
-                // Now, create the user and their profile in one go.
                 authViewModel.signUpAndCreateProfile(email, password, signUpViewModel)
             }
         }
@@ -79,11 +77,11 @@ class SignUpContainerFragment : Fragment() {
     }
 
     private inner class SignUpPagerAdapter(fragment: Fragment) : FragmentStateAdapter(fragment) {
-        override fun getItemCount(): Int = 8 // Now we have 5 steps
+        override fun getItemCount(): Int = 8
 
         override fun createFragment(position: Int): Fragment {
             return when (position) {
-                0 -> SignUpStepCredentialsFragment() // New first step
+                0 -> SignUpStepCredentialsFragment()
                 1 -> SignUpStepGenderFragment()
                 2 -> SignUpStepBirthDateFragment()
                 3 -> SignUpStepSleepChallengeFragment()

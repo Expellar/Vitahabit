@@ -32,14 +32,8 @@ class NotificationSettingsFragment : Fragment() {
             findNavController().navigateUp()
         }
 
-        // TODO: Add listeners for your switches here, for example:
-        // binding.switchBedtimeReminders.setOnCheckedChangeListener { _, isChecked ->
-        //     if (isChecked) {
-        //         // Handle when the switch is turned ON
-        //     } else {
-        //         // Handle when the switch is turned OFF
-        //     }
-        // }
+        // TODO: Add listeners for switches here, for example:
+
     }
 
     override fun onDestroyView() {

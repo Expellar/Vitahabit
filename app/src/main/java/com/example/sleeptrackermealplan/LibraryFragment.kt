@@ -17,7 +17,6 @@ class LibraryFragment : Fragment() {
     private var _binding: FragmentLibraryBinding? = null
     private val binding get() = _binding!!
 
-    // ✅ CHANGED: Use the activityViewModels() delegate to get the SHARED UserViewModel instance.
     private val userViewModel: UserViewModel by activityViewModels()
     private val libraryViewModel: LibraryViewModel by viewModels() // Keep this for articles
     private lateinit var articleAdapter: ArticleAdapter
@@ -27,10 +26,8 @@ class LibraryFragment : Fragment() {
         return binding.root
     }
 
-    // ✅ NEW: This function is called every time the fragment becomes visible.
     override fun onResume() {
         super.onResume()
-        // Tell the shared ViewModel to get the latest data from Firestore.
         userViewModel.fetchCurrentUserProfile()
     }
 
@@ -58,7 +55,6 @@ class LibraryFragment : Fragment() {
     }
 
     private fun observeViewModel() {
-        // ✅ CHANGED: Observe the user profile from the SHARED ViewModel.
         userViewModel.userProfile.observe(viewLifecycleOwner) { profile ->
             profile?.let {
                 binding.memberName.text = it.name
@@ -75,7 +71,6 @@ class LibraryFragment : Fragment() {
             }
         }
 
-        // Keep observing articles from the original LibraryViewModel
         libraryViewModel.featuredArticles.observe(viewLifecycleOwner) { articles ->
             articleAdapter.submitList(articles)
         }

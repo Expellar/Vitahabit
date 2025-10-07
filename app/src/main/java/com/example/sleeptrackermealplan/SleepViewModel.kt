@@ -20,7 +20,9 @@ class SleepViewModel : ViewModel() {
     private val _averageSleepScore = MutableLiveData<Int>()
     val averageSleepScore: LiveData<Int> = _averageSleepScore
 
-    // To track an ongoing session
+    private val _isSleepSessionOngoing = MutableLiveData<Boolean>()
+    val isSleepSessionOngoing: LiveData<Boolean> = _isSleepSessionOngoing
+
     private var ongoingSessionStart: Date? = null
 
     init {
@@ -39,7 +41,7 @@ class SleepViewModel : ViewModel() {
         // Prevent starting a new session if one is already running
         if (ongoingSessionStart == null) {
             ongoingSessionStart = Date()
-            // We can add a LiveData to notify the UI that sleep has started if needed
+            _isSleepSessionOngoing.value = true
         }
     }
 
@@ -71,6 +73,7 @@ class SleepViewModel : ViewModel() {
                     loadAllSessions() // Refresh data from Firestore
                 }
                 ongoingSessionStart = null // Reset for the next session
+                _isSleepSessionOngoing.value = false
             }
         }
     }

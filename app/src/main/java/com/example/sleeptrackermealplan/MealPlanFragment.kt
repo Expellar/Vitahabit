@@ -79,7 +79,6 @@ class MealPlanFragment : Fragment() {
             viewModel.dinnerOptions.value?.let { setupFoodSelection(it) }
         }
 
-        // The Recipe button logic remains the same
         binding.btnViewRecipe.setOnClickListener {
             selectedFoodItem?.let { food ->
                 if (food.recipeText.isNotBlank()) {
@@ -89,7 +88,6 @@ class MealPlanFragment : Fragment() {
             }
         }
 
-        // ✅ FIXED: This now opens the video URL from your database.
         binding.btnViewVideo.setOnClickListener {
             selectedFoodItem?.let { food ->
                 // First, check if the videoUrl string is not empty
@@ -152,8 +150,6 @@ class MealPlanFragment : Fragment() {
     }
 
     private fun updateMealPlanUI(plan: DailyMealPlan?) {
-        // This seems complex but it's needed because the food options load asynchronously
-        // We need to wait until both the plan and the food options are loaded before updating the UI
         val breakfast = viewModel.breakfastOptions.value?.find { it.id == plan?.breakfastId }
         val lunch = viewModel.lunchOptions.value?.find { it.id == plan?.lunchId }
         val dinner = viewModel.dinnerOptions.value?.find { it.id == plan?.dinnerId }

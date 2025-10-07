@@ -9,7 +9,6 @@ import androidx.fragment.app.Fragment
 
 class VideoTutorialFragment : Fragment() {
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View? {
-        // In a real app, you would inflate a layout with a WebView or YouTube player.
         return TextView(requireContext()).apply {
             text = "A video tutorial link or player will be shown here."
             textSize = 16f

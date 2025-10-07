@@ -68,8 +68,6 @@ class PostAdapter(private val onLikeClicked: (String) -> Unit) :
             }
         }
 
-        // --- THIS IS THE FIX ---
-        // The function now correctly accepts a Date? again
         private fun formatTimestamp(date: Date?): String {
             if (date == null) return "Just now" // Firestore timestamp might be null briefly
             val now = System.currentTimeMillis()

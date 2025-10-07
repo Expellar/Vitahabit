@@ -31,10 +31,8 @@ class RankingFragment : Fragment() {
         setupRecyclerView()
         setupTabs()
 
-        // Load initial data for the first tab
         updateRankingList(0)
 
-        // Handle Back Button Click
         binding.toolbarRanking.setNavigationOnClickListener {
             parentFragmentManager.popBackStack()
         }
@@ -77,7 +75,7 @@ class RankingFragment : Fragment() {
         }
     }
 
-    // --- TODO: Replace with your actual data fetching logic ---
+    // --- TODO: Replace with actual data fetching logic ---
     private fun getSleepScoreData(): List<UserRanking> {
         return listOf(
             UserRanking(1, "Alvan", 92, R.drawable.palceholder),

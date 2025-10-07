@@ -32,20 +32,6 @@ class SoundsSettingsFragment : Fragment() {
             findNavController().navigateUp()
         }
 
-//        // You can add logic for your RadioButtons here, for example:
-//        binding.radiogroupSoundAlarm.setOnCheckedChangeListener { group, checkedId ->
-//            when (checkedId) {
-//                R.id.radio_sound_10s -> {
-//                    // Handle "10 sec" selection
-//                }
-//                R.id.radio_sound_5s -> {
-//                    // Handle "5 sec" selection
-//                }
-//                R.id.radio_sound_off -> {
-//                    // Handle "off" selection
-//                }
-//            }
-//        }
     }
 
     override fun onDestroyView() {

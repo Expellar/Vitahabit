@@ -27,7 +27,6 @@ class SignUpStepBirthDateFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        // Set the initial date to 18 years ago for convenience
         selectedDate.add(Calendar.YEAR, -18)
         updateDateText()
 

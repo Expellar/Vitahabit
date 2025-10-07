@@ -23,7 +23,6 @@ class AchievementAdapter : ListAdapter<Achievement, AchievementAdapter.Achieveme
     inner class AchievementViewHolder(private val binding: ListItemAchievementBinding) : RecyclerView.ViewHolder(binding.root) {
         fun bind(achievement: Achievement) {
             binding.achievementIcon.setImageResource(achievement.iconResId)
-            // You could add logic here to change the opacity if it's not unlocked
             binding.root.alpha = if (achievement.isUnlocked) 1.0f else 0.3f
         }
     }

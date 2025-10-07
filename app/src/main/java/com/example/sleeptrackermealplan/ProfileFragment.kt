@@ -50,7 +50,6 @@ class ProfileFragment : Fragment() {
         observeViewModel()
     }
 
-    // ✅ NEW: This function will run every time you return to this screen.
     override fun onResume() {
         super.onResume()
         // Reloads the data to show any changes you made on the Edit Profile screen.
@@ -62,7 +61,6 @@ class ProfileFragment : Fragment() {
     }
 
     private fun setupViewPager() {
-        // ✅ FIXED: Changed requireActivity() to `this` to match your ProfilePagerAdapter.
         binding.viewPager.adapter = ProfilePagerAdapter(this)
         TabLayoutMediator(binding.tabLayout, binding.viewPager) { tab, position ->
             tab.text = if (position == 0) "My Posts" else "Likes"
@@ -102,14 +100,12 @@ class ProfileFragment : Fragment() {
 }
 
 
-// --- This Pager Adapter is now inside the ProfileFragment file ---
-// --- It's good practice to keep it separate, but this works too. ---
+
 class ProfilePagerAdapter(fragment: Fragment) : FragmentStateAdapter(fragment) {
     override fun getItemCount(): Int = 2
 
     override fun createFragment(position: Int): Fragment {
         return when (position) {
-            // Uses your factory method to tell the list which posts to show
             0 -> PostListFragment.newInstance("my_posts")
             1 -> PostListFragment.newInstance("liked_posts")
             else -> throw IllegalStateException("Invalid position: $position")
@@ -118,7 +114,6 @@ class ProfilePagerAdapter(fragment: Fragment) : FragmentStateAdapter(fragment) {
 }
 
 
-// --- ViewModel for this screen ---
 class ProfileViewModel(private val userRepository: UserRepository) : ViewModel() {
     private val auth = Firebase.auth
 
@@ -132,7 +127,6 @@ class ProfileViewModel(private val userRepository: UserRepository) : ViewModel()
         loadProfileAndPosts()
     }
 
-    // Function to reload data, useful after editing the profile
     fun loadProfileAndPosts() {
         auth.currentUser?.uid?.let { uid ->
             viewModelScope.launch {

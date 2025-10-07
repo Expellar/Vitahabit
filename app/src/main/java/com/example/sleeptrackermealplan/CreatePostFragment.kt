@@ -30,7 +30,6 @@ class CreatePostFragment : Fragment() {
     private val postViewModel: PostViewModel by activityViewModels()
     private val userViewModel: UserViewModel by activityViewModels()
 
-    // ✅ NEW: Get the Firebase Auth instance
     private val auth = Firebase.auth
 
     private var selectedImageUri: Uri? = null

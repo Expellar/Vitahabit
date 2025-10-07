@@ -30,8 +30,6 @@ class ArticleDetailFragment : Fragment() {
             findNavController().popBackStack()
         }
 
-        // --- Load the Hardcoded URL ---
-        // We removed the 'navArgs' and are loading a fixed URL for now.
         binding.webView.webViewClient = WebViewClient()
         binding.webView.loadUrl("https://www.healthline.com/nutrition/17-tips-to-sleep-better")
     }

@@ -39,13 +39,11 @@ class EditProfileViewModel(private val userRepository: UserRepository) : ViewMod
         }
     }
 
-    // ✅ FIXED: This function is now much simpler.
     fun saveProfile(newName: String, newUsername: String, newAvatarUrl: String?) {
         val uid = auth.currentUser?.uid ?: return
         viewModelScope.launch {
             _isLoading.value = true
             try {
-                // Use the newly selected avatar URL, or keep the old one if none was selected.
                 val finalAvatarUrl = newAvatarUrl ?: _userProfile.value?.avatarUrl ?: ""
 
                 val updatedData = mapOf(
