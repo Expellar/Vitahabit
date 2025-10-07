@@ -2,7 +2,6 @@ package com.example.sleeptrackermealplan.data
 
 import com.google.firebase.firestore.IgnoreExtraProperties
 
-// This annotation helps Firestore ignore fields that aren't in your database yet
 @IgnoreExtraProperties
 data class UserProfile(
     val name: String = "User",

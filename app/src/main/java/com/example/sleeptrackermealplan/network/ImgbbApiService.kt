@@ -10,7 +10,6 @@ import retrofit2.http.Multipart
 import retrofit2.http.POST
 import retrofit2.http.Part
 
-// --- Data classes to match the JSON response from the API ---
 data class ImgbbResponse(
     @SerializedName("data") val data: ImgbbData,
     @SerializedName("success") val success: Boolean
@@ -20,7 +19,6 @@ data class ImgbbData(
     @SerializedName("url") val url: String
 )
 
-// --- The Retrofit Service Interface ---
 interface ImgbbApiService {
     @Multipart
     @POST("1/upload")
@@ -30,7 +28,6 @@ interface ImgbbApiService {
     ): Response<ImgbbResponse>
 }
 
-// --- Singleton object to create the Retrofit instance ---
 object RetrofitInstance {
     val api: ImgbbApiService by lazy {
         Retrofit.Builder()

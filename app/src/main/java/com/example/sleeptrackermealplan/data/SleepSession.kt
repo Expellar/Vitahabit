@@ -11,5 +11,5 @@ data class SleepSession(
     @ServerTimestamp val startTime: Date? = null,
     @ServerTimestamp val endTime: Date? = null,
     val durationHours: Double = 0.0,
-    val sleepScore: Int = 0 // A calculated score out of 100
+    val sleepScore: Int = 0
 )

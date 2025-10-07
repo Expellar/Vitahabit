@@ -63,9 +63,6 @@ class MealPlanFragment : Fragment() {
         }
     }
 
-// In MealPlanFragment.kt
-
-// In MealPlanFragment.kt
 
     private fun setupClickListeners() {
         binding.btnOpenCalendar.setOnClickListener { showDatePickerDialog() }

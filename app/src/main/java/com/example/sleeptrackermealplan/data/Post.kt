@@ -5,7 +5,7 @@ import java.util.Date
 
 data class Post(
     val id: String = "",
-    val userId: String = "", // ADD THIS FIELD to link the post to a user
+    val userId: String = "",
     val userName: String = "",
     val userAvatarUrl: String? = null,
     val postContent: String = "",
