@@ -1,14 +1,17 @@
 package com.example.sleeptrackermealplan
 
+import android.Manifest // <-- NEW IMPORT
 import android.app.DatePickerDialog
+import android.content.pm.PackageManager // <-- NEW IMPORT
 import android.net.Uri
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.TextView
+import android.widget.Toast // <-- NEW IMPORT
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.core.content.ContextCompat
+import androidx.core.content.ContextCompat // <-- NEW IMPORT
 import androidx.core.content.FileProvider
 import androidx.core.os.bundleOf
 import androidx.fragment.app.Fragment
@@ -52,6 +55,20 @@ class ProgressFragment : Fragment() {
             tempImageUri?.let { updateWeightImage(it) }
         }
     }
+
+    // --- NEW: LAUNCHER TO REQUEST CAMERA PERMISSION ---
+    private val requestCameraPermissionLauncher =
+        registerForActivityResult(ActivityResultContracts.RequestPermission()) { isGranted: Boolean ->
+            if (isGranted) {
+                // Permission is granted. Now we can launch the camera.
+                tempImageUri = createImageUri()
+                cameraLauncher.launch(tempImageUri)
+            } else {
+                // Permission denied. Show a message to the user.
+                Toast.makeText(requireContext(), "Camera permission is required to take a photo.", Toast.LENGTH_SHORT).show()
+            }
+        }
+    // --- END OF NEW LAUNCHER ---
 
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View {
         _binding = FragmentProgressBinding.inflate(inflater, container, false)
@@ -145,14 +162,28 @@ class ProgressFragment : Fragment() {
         }
     }
 
+    // --- THIS FUNCTION IS NOW UPDATED ---
     private fun showPhotoSourceDialog() {
         val dialog = BottomSheetDialog(requireContext())
         val view = layoutInflater.inflate(R.layout.bottom_sheet_photo_source, null)
         dialog.setContentView(view)
 
         view.findViewById<TextView>(R.id.option_take_photo).setOnClickListener {
-            tempImageUri = createImageUri()
-            cameraLauncher.launch(tempImageUri)
+            // --- NEW PERMISSION CHECK ---
+            when {
+                ContextCompat.checkSelfPermission(
+                    requireContext(),
+                    Manifest.permission.CAMERA
+                ) == PackageManager.PERMISSION_GRANTED -> {
+                    // Permission is already granted, launch the camera
+                    tempImageUri = createImageUri()
+                    cameraLauncher.launch(tempImageUri)
+                }
+                else -> {
+                    // Permission is not granted, request it
+                    requestCameraPermissionLauncher.launch(Manifest.permission.CAMERA)
+                }
+            }
             dialog.dismiss()
         }
 

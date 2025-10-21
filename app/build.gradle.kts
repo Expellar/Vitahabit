@@ -72,4 +72,6 @@ dependencies {
     implementation("com.squareup.retrofit2:converter-gson:2.9.0")
     // Networking client library
     implementation("com.squareup.okhttp3:okhttp:4.10.0")
+    //Google sign in
+    implementation("com.google.android.gms:play-services-auth:21.2.0")
 }

@@ -12,7 +12,20 @@
           "package_name": "com.example.sleeptrackermealplan"
         }
       },
-      "oauth_client": [],
+      "oauth_client": [
+        {
+          "client_id": "926721645663-ig10mkojfs4i94hnuhbq4vkd100aegll.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.example.sleeptrackermealplan",
+            "certificate_hash": "9ada4094c477ee43d7111f2968fbb34b7b2fc2a0"
+          }
+        },
+        {
+          "client_id": "926721645663-9ghrnpqvi3ejd59t9m4jfgb0hcc6sa48.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
       "api_key": [
         {
           "current_key": "AIzaSyAuUjpOAIB-WbNunSucpzG98jfijolesCs"
@@ -20,7 +33,12 @@
       ],
       "services": {
         "appinvite_service": {
-          "other_platform_oauth_client": []
+          "other_platform_oauth_client": [
+            {
+              "client_id": "926721645663-9ghrnpqvi3ejd59t9m4jfgb0hcc6sa48.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
         }
       }
     }
