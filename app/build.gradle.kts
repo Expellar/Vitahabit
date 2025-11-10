@@ -4,8 +4,6 @@ plugins {
     alias(libs.plugins.kotlin.compose)
     id("kotlin-parcelize")
     alias(libs.plugins.google.gms.google.services)
-    id("kotlin-kapt")
-    id("com.google.dagger.hilt.android")
 }
 
 android {
@@ -76,10 +74,4 @@ dependencies {
     implementation("com.squareup.okhttp3:okhttp:4.10.0")
     //Google sign in
     implementation("com.google.android.gms:play-services-auth:21.2.0")
-    implementation("com.google.dagger:hilt-android:2.51.1") // <-- ADD THIS
-    kapt("com.google.dagger:hilt-compiler:2.51.1") //
-}
-
-kapt {
-    correctErrorTypes = true
 }
