@@ -23,11 +23,10 @@
 
         <ImageView
             android:id="@+id/headerImage"
-            android:layout_width="563dp"
-            android:layout_height="604dp"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
             android:scaleType="centerCrop"
-            android:src="@drawable/welcoming_background_2"
-            tools:layout_editor_absoluteX="-112dp" />
+            android:src="@drawable/welcoming_background" />
 
         <View
             android:layout_width="match_parent"
