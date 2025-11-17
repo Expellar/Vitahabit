@@ -26,9 +26,14 @@ class FullAchievementAdapter : ListAdapter<AchievementDetail, FullAchievementAda
             binding.achievementTitle.text = achievement.title
             binding.achievementDescription.text = achievement.description
 
-            // Adjust opacity for locked vs. unlocked achievements
-            val alpha = if (achievement.isUnlocked) 1.0f else 0.4f
-            binding.root.alpha = alpha
+            // --- THIS IS THE UPDATED FIX ---
+            // We now set the alpha on each individual view, not the root
+
+            val alphaValue = if (achievement.isUnlocked) 1.0f else 0.4f
+
+            binding.achievementIcon.alpha = alphaValue
+            binding.achievementTitle.alpha = alphaValue
+            binding.achievementDescription.alpha = alphaValue
         }
     }
 

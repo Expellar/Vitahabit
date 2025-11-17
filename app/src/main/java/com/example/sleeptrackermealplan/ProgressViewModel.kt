@@ -55,7 +55,9 @@ class ProgressViewModel : ViewModel() {
 
             updatePeriod("1W")
             val recentMealPlans = mealPlanRepository.getRecentMealPlans(30)
-            loadAchievements(sleepSessions, recentMealPlans)
+
+            // --- PASS USER PROFILE TO LOADACHIEVEMENTS ---
+            loadAchievements(sleepSessions, recentMealPlans, user)
         }
     }
 
@@ -89,15 +91,47 @@ class ProgressViewModel : ViewModel() {
         }
     }
 
-    private fun loadAchievements(sleepSessions: List<SleepSession>, mealPlans: List<DailyMealPlan?>) {
-        val sleepMasterUnlocked = calculateGoalStreak(sleepSessions, 8.0) >= 7
-        val oneWeekStreakUnlocked = calculateLoginStreak(sleepSessions) >= 7
-        val mealPlanStreakUnlocked = calculateMealPlanStreak(mealPlans) >= 7
+    // --- THIS FUNCTION IS NOW UPDATED ---
+    private fun loadAchievements(
+        sleepSessions: List<SleepSession>,
+        mealPlans: List<DailyMealPlan?>,
+        user: UserProfile? // <-- Pass in the user profile
+    ) {
+        val unlockedMap = user?.unlockedAchievements ?: emptyMap()
 
+        // 1. Calculate current status
+        val sleepMasterUnlocked = calculateGoalStreak(sleepSessions, 8.0) >= 7
+        val mealPlanStreakUnlocked = calculateMealPlanStreak(mealPlans) >= 7
+        val oneWeekStreakUnlocked = calculateLoginStreak(sleepSessions) >= 7
+
+        // 2. Check if newly unlocked and save to Firestore
+        if (sleepMasterUnlocked && !unlockedMap.containsKey("sleep_master")) {
+            viewModelScope.launch { userRepository.unlockAchievement("sleep_master") }
+        }
+        if (mealPlanStreakUnlocked && !unlockedMap.containsKey("meal_planner")) {
+            viewModelScope.launch { userRepository.unlockAchievement("meal_planner") }
+        }
+        if (oneWeekStreakUnlocked && !unlockedMap.containsKey("one_week_streak")) {
+            viewModelScope.launch { userRepository.unlockAchievement("one_week_streak") }
+        }
+
+        // 3. Update the UI. Show "unlocked" if it's unlocked *now* OR if it's already saved
         _achievements.value = listOf(
-            Achievement(id = "sleep_master", iconResId = R.drawable.ic_achievement_moon, isUnlocked = sleepMasterUnlocked),
-            Achievement(id = "meal_planner", iconResId = R.drawable.ic_achievement_fork_knife, isUnlocked = mealPlanStreakUnlocked),
-            Achievement(id = "one_week_streak", iconResId = R.drawable.ic_achievement_calendar_tick, isUnlocked = oneWeekStreakUnlocked)
+            Achievement(
+                id = "sleep_master",
+                iconResId = R.drawable.ic_achievement_moon,
+                isUnlocked = sleepMasterUnlocked || unlockedMap.containsKey("sleep_master")
+            ),
+            Achievement(
+                id = "meal_planner",
+                iconResId = R.drawable.ic_achievement_fork_knife,
+                isUnlocked = mealPlanStreakUnlocked || unlockedMap.containsKey("meal_planner")
+            ),
+            Achievement(
+                id = "one_week_streak",
+                iconResId = R.drawable.ic_achievement_calendar_tick,
+                isUnlocked = oneWeekStreakUnlocked || unlockedMap.containsKey("one_week_streak")
+            )
         )
     }
 

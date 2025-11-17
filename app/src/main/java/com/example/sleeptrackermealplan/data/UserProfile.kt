@@ -10,5 +10,7 @@ data class UserProfile(
     val avatarUrl: String = "",
     val postsCount: Int = 0,
     val likesCount: Int = 0,
-    val sleepGoalHours: Double = 8.0
+    val sleepGoalHours: Double = 8.0,
+
+    val unlockedAchievements: Map<String, Boolean> = emptyMap()
 )

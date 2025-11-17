@@ -177,5 +177,9 @@
         <item name="cornerRadius">12dp</item>
     </style>
 
+    <style name="ToolbarTitleAppearance" parent="TextAppearance.Widget.AppCompat.Toolbar.Title">
+        <item name="android:ellipsize">end</item>
+        <item name="android:maxLines">1</item>
+    </style>
 
 </resources>

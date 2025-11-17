@@ -6,7 +6,7 @@ import com.example.sleeptrackermealplan.data.UserProfile
 import com.google.firebase.auth.ktx.auth
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.Query
-import com.google.firebase.firestore.SetOptions
+import com.google.firebase.firestore.SetOptions // <-- NEW IMPORT
 import com.google.firebase.ktx.Firebase
 import kotlinx.coroutines.tasks.await
 import java.util.Calendar
@@ -20,9 +20,8 @@ class UserRepository {
     // Helper to get the current user's document reference
     private fun getUserDocument() = firestore.collection("users").document(currentUserId!!)
 
-    // --- YOUR ORIGINAL FUNCTIONS (RESTORED AND UPDATED) ---
+    // --- YOUR ORIGINAL FUNCTIONS ---
 
-    // This is kept as is, as it's useful during the signup process
     suspend fun createUserProfile(uid: String, data: Map<String, Any?>) {
         try {
             firestore.collection("users").document(uid).set(data).await()
@@ -31,7 +30,6 @@ class UserRepository {
         }
     }
 
-    // Updated to get the UID automatically
     suspend fun getUserProfile(): UserProfile? {
         if (currentUserId == null) return null
         return try {
@@ -41,17 +39,15 @@ class UserRepository {
         }
     }
 
-    // Updated to get the UID automatically
     suspend fun updateUserProfile(data: Map<String, Any?>) {
         if (currentUserId == null) return
         try {
             getUserDocument().set(data, SetOptions.merge()).await()
         } catch (e: Exception) {
-            // Handle error, e.g., log it or show a message
+            // Handle error
         }
     }
 
-    // Updated to get the UID automatically
     suspend fun getUserPosts(): List<Post> {
         if (currentUserId == null) return emptyList()
         return try {
@@ -63,7 +59,23 @@ class UserRepository {
         }
     }
 
-    // --- NEW FUNCTIONS FOR SLEEP DATA ---
+    // --- NEW FUNCTION TO SAVE AN ACHIEVEMENT ---
+    suspend fun unlockAchievement(achievementId: String) {
+        if (currentUserId == null) return
+        try {
+            // This creates a nested map update, e.g., { "unlockedAchievements": { "sleep_master": true } }
+            val achievementUpdate = mapOf(
+                "unlockedAchievements" to mapOf(achievementId to true)
+            )
+            // SetOptions.merge() is crucial: it adds to the map instead of replacing it
+            getUserDocument().set(achievementUpdate, SetOptions.merge()).await()
+        } catch (e: Exception) {
+            // Handle error, e.g., log it
+        }
+    }
+    // --- END OF NEW FUNCTION ---
+
+    // --- YOUR SLEEP DATA FUNCTIONS ---
 
     suspend fun getSleepSessions(startDate: Date): List<SleepSession> {
         if (currentUserId == null) return emptyList()

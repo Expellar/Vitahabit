@@ -50,6 +50,11 @@ class AchievementsFragment : Fragment() {
 
     private fun observeAchievements() {
         viewModel.achievements.observe(viewLifecycleOwner) { achievements ->
+
+            // --- ADD THIS LINE FOR DEBUGGING ---
+            android.util.Log.d("ACHIEVEMENT_DEBUG", "Is first achievement unlocked? ${achievements.firstOrNull()?.isUnlocked}")
+            // --- END OF DEBUG LINE ---
+
             achievementAdapter.submitList(achievements)
         }
     }
