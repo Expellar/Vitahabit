@@ -1,10 +1,9 @@
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
-    android:width="24dp"
-    android:height="24dp"
-    android:viewportWidth="24"
-    android:viewportHeight="24"
-    android:tint="?attr/colorControlNormal">
-    <path
-        android:fillColor="@android:color/white"
-        android:pathData="M3.5,18.49l6,-6.01 4,4L22,6.92l-1.41,-1.41 -7.09,7.97 -4,-4L2,17.08l1.5,1.41z"/>
+    android:width="23dp"
+    android:height="23dp"
+    android:viewportWidth="23"
+    android:viewportHeight="23">
+  <path
+      android:pathData="M21.543,0L14.346,2.703L16.929,4.331C12.314,10.142 5.64,13.721 0,15.083L1.598,17.993C7.935,15.928 14.644,12.202 18.965,5.62L20.933,6.86L21.543,0ZM21.919,5.698L21.685,8.374L19.18,6.792C19.092,6.924 18.999,7.051 18.906,7.183V22.788H22.715V5.698H21.919ZM14.565,11.948C13.945,12.485 13.306,12.993 12.656,13.472V22.788H16.465V11.948H14.565ZM8.525,16.05C7.822,16.421 7.119,16.763 6.406,17.085V22.788H10.215V16.05H8.525ZM0.156,18.198V22.788H3.965V18.198H3.688C2.964,18.467 2.241,18.716 1.522,18.945L1.177,19.053L0.708,18.198H0.156Z"
+      android:fillColor="#ffffff"/>
 </vector>

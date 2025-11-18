@@ -1,30 +1,9 @@
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
-    android:width="24dp"
-    android:height="24dp"
-    android:viewportWidth="24"
-    android:viewportHeight="24">
-    <group
-        android:pivotX="12"
-        android:pivotY="12"
-        android:rotation="-10">
-        <path
-            android:strokeColor="#FFFFFF"
-            android:strokeWidth="1.5"
-            android:strokeLineCap="round"
-            android:strokeLineJoin="round"
-            android:pathData="M7,8 H11 L7,12 H11"/>
-        <path
-            android:strokeColor="#FFFFFF"
-            android:strokeWidth="1.5"
-            android:strokeLineCap="round"
-            android:strokeLineJoin="round"
-            android:pathData="M10,13 H14 L10,17 H14"/>
-        <path
-            android:strokeColor="#FFFFFF"
-            android:strokeWidth="1.5"
-            android:strokeLineCap="round"
-            android:strokeLineJoin="round"
-            android:pathData="M13,18 H17 L13,22 H17"/>
-    </group>
+    android:width="16dp"
+    android:height="16dp"
+    android:viewportWidth="16"
+    android:viewportHeight="16">
+  <path
+      android:pathData="M8,1.333C11.682,1.333 14.667,4.318 14.667,8C14.667,11.682 11.682,14.666 8,14.666C4.318,14.666 1.334,11.682 1.334,8C1.334,4.318 4.318,1.333 8,1.333ZM8,2.666C6.586,2.666 5.229,3.228 4.229,4.228C3.229,5.229 2.667,6.585 2.667,8C2.667,9.414 3.229,10.771 4.229,11.771C5.229,12.771 6.586,13.333 8,13.333C9.415,13.333 10.771,12.771 11.771,11.771C12.772,10.771 13.333,9.414 13.333,8C13.333,6.585 12.772,5.229 11.771,4.228C10.771,3.228 9.415,2.666 8,2.666ZM8,4C8.163,4 8.321,4.06 8.443,4.168C8.565,4.277 8.643,4.426 8.662,4.588L8.667,4.666V7.724L10.472,9.528C10.591,9.648 10.66,9.809 10.666,9.979C10.671,10.148 10.611,10.313 10.499,10.44C10.387,10.567 10.231,10.646 10.063,10.663C9.894,10.679 9.725,10.63 9.592,10.526L9.529,10.471L7.529,8.471C7.425,8.367 7.359,8.232 7.339,8.087L7.333,8V4.666C7.333,4.49 7.404,4.32 7.529,4.195C7.654,4.07 7.823,4 8,4Z"
+      android:fillColor="#ffffff"/>
 </vector>
-
