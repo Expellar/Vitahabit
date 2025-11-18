@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="utf-8"?>
+<com.google.android.material.card.MaterialCardView
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginBottom="12dp"
+    app:cardBackgroundColor="#3A3A3C"
+    app:cardCornerRadius="16dp"
+    app:cardElevation="0dp">
+
+    <androidx.constraintlayout.widget.ConstraintLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:padding="16dp">
+
+        <com.google.android.material.imageview.ShapeableImageView
+            android:id="@+id/meal_image"
+            android:layout_width="60dp"
+            android:layout_height="60dp"
+            android:scaleType="centerCrop"
+            app:shapeAppearanceOverlay="@style/RoundedImage"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent"
+            app:layout_constraintBottom_toBottomOf="parent"
+            tools:src="@drawable/palceholder" />
+
+        <TextView
+            android:id="@+id/meal_type_title"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="16dp"
+            android:textColor="@android:color/white"
+            android:textSize="16sp"
+            android:textStyle="bold"
+            app:layout_constraintStart_toEndOf="@id/meal_image"
+            app:layout_constraintTop_toTopOf="@id/meal_image"
+            app:layout_constraintEnd_toEndOf="parent"
+            tools:text="Breakfast" />
+
+        <TextView
+            android:id="@+id/meal_name"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:textColor="#E5E5EA"
+            android:textSize="14sp"
+            app:layout_constraintStart_toStartOf="@id/meal_type_title"
+            app:layout_constraintTop_toBottomOf="@id/meal_type_title"
+            app:layout_constraintEnd_toEndOf="parent"
+            tools:text="Avocado &amp; Poached Egg Toast" />
+
+        <TextView
+            android:id="@+id/meal_calories"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:textColor="#AEAEB2"
+            android:textSize="12sp"
+            app:layout_constraintStart_toStartOf="@id/meal_type_title"
+            app:layout_constraintTop_toBottomOf="@id/meal_name"
+            app:layout_constraintEnd_toEndOf="parent"
+            tools:text="350 kcal" />
+
+    </androidx.constraintlayout.widget.ConstraintLayout>
+</com.google.android.material.card.MaterialCardView>

@@ -25,6 +25,10 @@ class MealPlanViewModel : ViewModel() {
     private val _selectedDailyPlan = MutableLiveData<DailyMealPlan?>()
     val selectedDailyPlan: LiveData<DailyMealPlan?> = _selectedDailyPlan
 
+    // --- NEW: This will store the currently viewed date string ---
+    var currentDateKey: String = ""
+        private set // Only this ViewModel can change it
+
     init {
         loadAllMealOptions()
     }
@@ -38,6 +42,8 @@ class MealPlanViewModel : ViewModel() {
     }
 
     fun loadPlanForDate(date: String) {
+        // --- NEW: Save the date key when we load ---
+        currentDateKey = date
         viewModelScope.launch {
             _selectedDailyPlan.value = repository.getDailyMealPlan(date)
         }

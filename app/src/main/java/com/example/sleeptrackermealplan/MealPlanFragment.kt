@@ -1,24 +1,16 @@
 package com.example.sleeptrackermealplan
 
-import android.animation.Animator
-import android.animation.AnimatorListenerAdapter
 import android.app.DatePickerDialog
-import android.content.ActivityNotFoundException
-import android.content.Intent
-import android.net.Uri
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import android.widget.ImageView
-import android.widget.TextView
-import android.widget.Toast
+import androidx.core.os.bundleOf
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
+import androidx.fragment.app.activityViewModels // <-- ADD THIS IMPORT
 import androidx.navigation.fragment.findNavController
-import com.bumptech.glide.Glide
 import com.example.sleeptrackermealplan.data.CalendarDate
-import com.example.sleeptrackermealplan.data.DailyMealPlan
 import com.example.sleeptrackermealplan.data.FoodItem
 import com.example.sleeptrackermealplan.databinding.FragmentMealPlanBinding
 import java.text.SimpleDateFormat
@@ -31,17 +23,17 @@ class MealPlanFragment : Fragment() {
     private var _binding: FragmentMealPlanBinding? = null
     private val binding get() = _binding!!
 
-    private val viewModel: MealPlanViewModel by viewModels()
+    // --- THIS LINE IS NOW FIXED ---
+    private val viewModel: MealPlanViewModel by activityViewModels()
 
-    private enum class RightPanelState { TUTORIAL, SELECTION, DETAIL }
-    private enum class MealType { BREAKFAST, LUNCH, DINNER }
-
-    private var currentMealType: MealType = MealType.BREAKFAST
-    private var selectedFoodItem: FoodItem? = null
     private var selectedDate: Calendar = Calendar.getInstance()
     private lateinit var dateAdapter: DateAdapter
     private val calendarDates = mutableListOf<CalendarDate>()
     private val daysInPast = 365
+
+    private lateinit var mealPlanAdapter: MealPlanAdapter
+
+    private var isInitialLoad = true
 
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View {
         _binding = FragmentMealPlanBinding.inflate(inflater, container, false)
@@ -50,71 +42,60 @@ class MealPlanFragment : Fragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+
         setupCalendar()
-        updateRightPanel(RightPanelState.TUTORIAL, false)
+        setupMealPlanList()
         setupClickListeners()
         observeViewModel()
-        loadPlanForDate(selectedDate)
+
+        if (isInitialLoad) {
+            loadPlanForDate(selectedDate)
+            isInitialLoad = false
+        }
     }
 
     private fun observeViewModel() {
         viewModel.selectedDailyPlan.observe(viewLifecycleOwner) { plan ->
-            updateMealPlanUI(plan)
+            val breakfast = viewModel.breakfastOptions.value?.find { it.id == plan?.breakfastId }
+            val lunch = viewModel.lunchOptions.value?.find { it.id == plan?.lunchId }
+            val dinner = viewModel.dinnerOptions.value?.find { it.id == plan?.dinnerId }
+
+            mealPlanAdapter.setMeals(breakfast, lunch, dinner)
+        }
+
+        viewModel.breakfastOptions.observe(viewLifecycleOwner) { updateMealPlanAdapter() }
+        viewModel.lunchOptions.observe(viewLifecycleOwner) { updateMealPlanAdapter() }
+        viewModel.dinnerOptions.observe(viewLifecycleOwner) { updateMealPlanAdapter() }
+    }
+
+    private fun updateMealPlanAdapter() {
+        val plan = viewModel.selectedDailyPlan.value
+        val breakfast = viewModel.breakfastOptions.value?.find { it.id == plan?.breakfastId }
+        val lunch = viewModel.lunchOptions.value?.find { it.id == plan?.lunchId }
+        val dinner = viewModel.dinnerOptions.value?.find { it.id == plan?.dinnerId }
+
+        if (::mealPlanAdapter.isInitialized) {
+            mealPlanAdapter.setMeals(breakfast, lunch, dinner)
         }
     }
 
+    private fun setupMealPlanList() {
+        mealPlanAdapter = MealPlanAdapter { mealType ->
+            val bundle = bundleOf("mealType" to mealType)
+            findNavController().navigate(R.id.action_mealPlanFragment_to_foodSelectionFragment, bundle)
+        }
+        binding.mealPlanListRecyclerview.adapter = mealPlanAdapter
+    }
 
     private fun setupClickListeners() {
         binding.btnOpenCalendar.setOnClickListener { showDatePickerDialog() }
-        binding.cardBreakfast.setOnClickListener {
-            currentMealType = MealType.BREAKFAST
-            viewModel.breakfastOptions.value?.let { setupFoodSelection(it) }
-        }
-        binding.cardLunch.setOnClickListener {
-            currentMealType = MealType.LUNCH
-            viewModel.lunchOptions.value?.let { setupFoodSelection(it) }
-        }
-        binding.cardDinner.setOnClickListener {
-            currentMealType = MealType.DINNER
-            viewModel.dinnerOptions.value?.let { setupFoodSelection(it) }
-        }
-
-        binding.btnViewRecipe.setOnClickListener {
-            selectedFoodItem?.let { food ->
-                if (food.recipeText.isNotBlank()) {
-                    val recipeSheet = RecipeBottomSheetFragment.newInstance(food.name, food.recipeText)
-                    recipeSheet.show(childFragmentManager, RecipeBottomSheetFragment.TAG)
-                }
-            }
-        }
-
-        binding.btnViewVideo.setOnClickListener {
-            selectedFoodItem?.let { food ->
-                // First, check if the videoUrl string is not empty
-                if (food.videoUrl.isNotBlank()) {
-                    try {
-                        // Create an intent to open a web page or a specific app like YouTube
-                        val intent = Intent(Intent.ACTION_VIEW, Uri.parse(food.videoUrl))
-                        startActivity(intent)
-                    } catch (e: ActivityNotFoundException) {
-                        // This is a safeguard in case no app can handle the URL
-                        Toast.makeText(requireContext(), "No application can handle this request.", Toast.LENGTH_LONG).show()
-                    }
-                } else {
-                    Toast.makeText(requireContext(), "No video available for this item.", Toast.LENGTH_LONG).show()
-                }
-            }
-        }
 
         binding.btnSetReminders.setOnClickListener {
             findNavController().navigate(R.id.action_mealPlanFragment_to_mealRemindersFragment)
         }
+
         binding.toolbar.setNavigationOnClickListener {
-            if (binding.cardCookingTutorial.visibility == View.GONE) {
-                updateRightPanel(RightPanelState.TUTORIAL)
-            } else {
-                findNavController().navigateUp()
-            }
+            findNavController().navigateUp()
         }
     }
 
@@ -127,60 +108,6 @@ class MealPlanFragment : Fragment() {
     private fun loadPlanForDate(calendar: Calendar) {
         val dateKey = SimpleDateFormat("yyyy-MM-dd", Locale.getDefault()).format(calendar.time)
         viewModel.loadPlanForDate(dateKey)
-    }
-
-    private fun onFoodItemSelected(foodItem: FoodItem) {
-        val dateKey = SimpleDateFormat("yyyy-MM-dd", Locale.getDefault()).format(selectedDate.time)
-        val currentPlan = viewModel.selectedDailyPlan.value ?: DailyMealPlan()
-
-        val newPlan = when (currentMealType) {
-            MealType.BREAKFAST -> currentPlan.copy(breakfastId = foodItem.id)
-            MealType.LUNCH -> currentPlan.copy(lunchId = foodItem.id)
-            MealType.DINNER -> currentPlan.copy(dinnerId = foodItem.id)
-        }
-
-        viewModel.savePlanForDate(dateKey, newPlan)
-        selectedFoodItem = foodItem
-
-        if (foodItem.imageUrl.isNotEmpty()) {
-            Glide.with(this).load(foodItem.imageUrl).into(binding.imageRecipeHeader)
-        }
-        binding.textRecipeName.text = foodItem.name
-        updateRightPanel(RightPanelState.DETAIL)
-    }
-
-    private fun updateMealPlanUI(plan: DailyMealPlan?) {
-        val breakfast = viewModel.breakfastOptions.value?.find { it.id == plan?.breakfastId }
-        val lunch = viewModel.lunchOptions.value?.find { it.id == plan?.lunchId }
-        val dinner = viewModel.dinnerOptions.value?.find { it.id == plan?.dinnerId }
-
-        updateMealCardUI(binding.imgBreakfast, binding.textBreakfastName, binding.textBreakfastCalories, breakfast)
-        updateMealCardUI(binding.imgLunch, binding.textLunchName, binding.textLunchCalories, lunch)
-        updateMealCardUI(binding.imgDinner, binding.textDinnerName, binding.textDinnerCalories, dinner)
-    }
-
-    private fun updateMealCardUI(imageView: ImageView, nameView: TextView, calView: TextView, foodItem: FoodItem?) {
-        if (foodItem != null) {
-            nameView.text = foodItem.name
-            calView.text = if (foodItem.calories > 0) "${foodItem.calories}kcal" else ""
-            if (foodItem.imageUrl.isNotEmpty()) {
-                Glide.with(this).load(foodItem.imageUrl).centerCrop().into(imageView)
-            } else {
-                imageView.setImageResource(0) // Clear image if there is no URL
-            }
-        } else {
-            nameView.text = "Select Meal"
-            calView.text = ""
-            imageView.setImageResource(0) // Clear image
-        }
-    }
-
-    private fun setupFoodSelection(foodList: List<FoodItem>) {
-        val adapter = FoodGridAdapter(foodList) { foodItem ->
-            onFoodItemSelected(foodItem)
-        }
-        binding.recyclerViewFoodGrid.adapter = adapter
-        updateRightPanel(RightPanelState.SELECTION)
     }
 
     private fun showDatePickerDialog() {
@@ -221,7 +148,6 @@ class MealPlanFragment : Fragment() {
         dateAdapter = DateAdapter(calendarDates) { date -> onDateSelected(date.calendar) }
         binding.recyclerViewCalendar.adapter = dateAdapter
         binding.recyclerViewCalendar.scrollToPosition(daysInPast)
-        onDateSelected(Calendar.getInstance())
     }
 
     private fun updateDateTitle(calendar: Calendar) {
@@ -237,32 +163,6 @@ class MealPlanFragment : Fragment() {
         val today = Calendar.getInstance()
         return calendar.get(Calendar.YEAR) == today.get(Calendar.YEAR) &&
                 calendar.get(Calendar.DAY_OF_YEAR) == today.get(Calendar.DAY_OF_YEAR)
-    }
-
-    private fun updateRightPanel(newState: RightPanelState, animate: Boolean = true) {
-        val newView = when (newState) {
-            RightPanelState.TUTORIAL -> binding.cardCookingTutorial
-            RightPanelState.SELECTION -> binding.recyclerViewFoodGrid
-            RightPanelState.DETAIL -> binding.cardRecipeDetail
-        }
-        val currentVisibleView = listOf(binding.cardCookingTutorial, binding.recyclerViewFoodGrid, binding.cardRecipeDetail)
-            .find { it.visibility == View.VISIBLE }
-        if (currentVisibleView == newView) return
-        val animationDuration = if (animate) 300L else 0L
-        val slideDistance = binding.rightColumnContainer.width.toFloat()
-        currentVisibleView?.animate()
-            ?.translationX(-slideDistance)?.alpha(0f)?.setDuration(animationDuration)
-            ?.setListener(object : AnimatorListenerAdapter() {
-                override fun onAnimationEnd(animation: Animator) {
-                    currentVisibleView.visibility = View.GONE
-                    currentVisibleView.translationX = 0f
-                    currentVisibleView.alpha = 1f
-                }
-            })
-        newView.translationX = slideDistance
-        newView.alpha = 0f
-        newView.visibility = View.VISIBLE
-        newView.animate().translationX(0f).alpha(1f).setDuration(animationDuration).setListener(null)
     }
 
     override fun onDestroyView() {

@@ -108,7 +108,6 @@
         android:name="com.example.sleeptrackermealplan.SoundsSettingsFragment"
         android:label="Sound &amp; Haptics"
         tools:layout="@layout/fragment_sounds_settings" />
-
     <fragment
         android:id="@+id/mealRemindersFragment"
         android:name="com.example.sleeptrackermealplan.MealRemindersFragment"
@@ -121,38 +120,35 @@
         tools:layout="@layout/fragment_sleep_reminders" />
 
     <fragment
-        android:id="@+id/foodSelectionFragment"
-        android:name="com.example.sleeptrackermealplan.FoodSelectionFragment"
-        android:label="Select Food"
-        tools:layout="@layout/fragment_food_selection">
-        <action
-            android:id="@+id/action_foodSelectionFragment_to_recipeDetailFragment"
-            app:destination="@id/recipeDetailFragment" />
-    </fragment>
-    <fragment
         android:id="@+id/recipeDetailFragment"
         android:name="com.example.sleeptrackermealplan.RecipeDetailFragment"
         android:label="Recipe Details"
-        tools:layout="@layout/fragment_recipe_detail" />
+        tools:layout="@layout/fragment_recipe_detail">
+
+        <argument
+            android:name="selectedFood"
+            app:argType="com.example.sleeptrackermealplan.data.FoodItem" />
+
+        <argument
+            android:name="mealType"
+            app:argType="string" />
+
+    </fragment>
 
     <fragment
         android:id="@+id/profileFragment"
         android:name="com.example.sleeptrackermealplan.ProfileFragment"
         android:label="fragment_profile"
         tools:layout="@layout/fragment_library_profile" >
-        <!-- ✅ NEW: Action to navigate to the Edit Profile screen -->
         <action
             android:id="@+id/action_profileFragment_to_editProfileFragment"
             app:destination="@id/editProfileFragment" />
     </fragment>
-
-    <!-- ✅ NEW: The Edit Profile screen destination -->
     <fragment
         android:id="@+id/editProfileFragment"
         android:name="com.example.sleeptrackermealplan.EditProfileFragment"
         android:label="Edit Profile"
         tools:layout="@layout/fragment_edit_profile" />
-
     <fragment
         android:id="@+id/communityFragment"
         android:name="com.example.sleeptrackermealplan.CommunityFragment"
@@ -188,5 +184,17 @@
         android:label="Daily Review"
         tools:layout="@layout/fragment_daily_review" />
 
-</navigation>
+    <fragment
+        android:id="@+id/foodSelectionFragment"
+        android:name="com.example.sleeptrackermealplan.FoodSelectionFragment"
+        android:label="FoodSelectionFragment"
+        tools:layout="@layout/fragment_food_selection">
+        <argument
+            android:name="mealType"
+            app:argType="string" />
+        <action
+            android:id="@+id/action_foodSelectionFragment_to_recipeDetailFragment"
+            app:destination="@id/recipeDetailFragment" />
+    </fragment>
 
+</navigation>
