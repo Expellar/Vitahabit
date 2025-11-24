@@ -43,7 +43,20 @@
         <action
             android:id="@+id/action_sleepTrackerFragment_to_sleepRemindersFragment"
             app:destination="@id/sleepRemindersFragment" />
+        <action
+            android:id="@+id/action_sleepTracker_to_activeSleep"
+            app:destination="@id/activeSleepFragment"
+            app:enterAnim="@android:anim/fade_in"
+            app:exitAnim="@android:anim/fade_out"
+            app:popEnterAnim="@android:anim/fade_in"
+            app:popExitAnim="@android:anim/fade_out" />
     </fragment>
+
+    <fragment
+        android:id="@+id/activeSleepFragment"
+        android:name="com.example.sleeptrackermealplan.ActiveSleepFragment"
+        android:label="Active Sleep"
+        tools:layout="@layout/fragment_active_sleep" />
 
     <fragment
         android:id="@+id/nav_library"

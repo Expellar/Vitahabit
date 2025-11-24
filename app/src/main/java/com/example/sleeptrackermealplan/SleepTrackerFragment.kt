@@ -1,18 +1,14 @@
 package com.example.sleeptrackermealplan
 
 import android.app.DatePickerDialog
-import android.media.MediaPlayer
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import android.widget.ImageView
-import android.widget.LinearLayout
-import android.widget.TextView
-import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import androidx.navigation.fragment.findNavController
+import androidx.recyclerview.widget.LinearLayoutManager
 import com.example.sleeptrackermealplan.data.CalendarDate
 import com.example.sleeptrackermealplan.data.SleepSession
 import com.example.sleeptrackermealplan.databinding.FragmentSleepTrackerBinding
@@ -34,9 +30,6 @@ class SleepTrackerFragment : Fragment() {
     private val calendarDates = mutableListOf<CalendarDate>()
     private val daysInPast = 365
 
-    private var mediaPlayer: MediaPlayer? = null
-    private var selectedSoundOption: View? = null
-
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View {
         _binding = FragmentSleepTrackerBinding.inflate(inflater, container, false)
         return binding.root
@@ -45,7 +38,6 @@ class SleepTrackerFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         setupCalendar()
-        setupSoundOptions()
         setupClickListeners()
         observeViewModel()
 
@@ -64,15 +56,16 @@ class SleepTrackerFragment : Fragment() {
 
     private fun setupClickListeners() {
         binding.btnOpenCalendar.setOnClickListener { showDatePickerDialog() }
+
         binding.sleepButton.setOnClickListener {
-            viewModel.startSleepSession()
+            // Navigate to the Active Sleep (Idle) screen
+            findNavController().navigate(R.id.action_sleepTracker_to_activeSleep)
         }
-        binding.wakeUpButton.setOnClickListener {
-            viewModel.stopSleepSession()
-        }
+
         binding.btnSetSleepReminder.setOnClickListener {
             findNavController().navigate(R.id.action_sleepTrackerFragment_to_sleepRemindersFragment)
         }
+
         binding.toolbar.setNavigationOnClickListener { findNavController().navigateUp() }
     }
 
@@ -92,61 +85,22 @@ class SleepTrackerFragment : Fragment() {
 
         if (sessionForDate != null) {
             val timeFormat = SimpleDateFormat("h:mm a", Locale.getDefault())
+
+            // Update Text Views
             binding.timeInBedValue.text = sessionForDate.startTime?.let { timeFormat.format(it) } ?: "--:--"
             binding.wakeUpValue.text = sessionForDate.endTime?.let { timeFormat.format(it) } ?: "--:--"
             binding.sleepTimeValue.text = "${String.format("%.1f", sessionForDate.durationHours)} HRS"
             binding.sleepScoreValue.text = sessionForDate.sleepScore.toString()
+
+            // Update Circular Progress
             binding.sleepScoreProgress.progress = sessionForDate.sleepScore
         } else {
-            // No data for this date, reset UI
+            // No data for this date, reset UI to defaults
             binding.timeInBedValue.text = "--:--"
             binding.wakeUpValue.text = "--:--"
             binding.sleepTimeValue.text = "0.0 HRS"
             binding.sleepScoreValue.text = "0"
             binding.sleepScoreProgress.progress = 0
-        }
-    }
-
-    private fun setupSoundOptions() {
-        binding.optionNature.setOnClickListener { handleSoundSelection(it, R.raw.nature) }
-        binding.optionRain.setOnClickListener { handleSoundSelection(it, R.raw.rain) }
-        binding.optionFocus.setOnClickListener { handleSoundSelection(it, R.raw.focus) }
-        binding.optionMeditation.setOnClickListener { handleSoundSelection(it, R.raw.meditation) }
-        binding.optionCalm.setOnClickListener { handleSoundSelection(it, R.raw.calm) }
-    }
-
-    private fun handleSoundSelection(clickedView: View, soundResId: Int) {
-        if (selectedSoundOption == clickedView) {
-            stopSound()
-            return
-        }
-        stopSound()
-        mediaPlayer = MediaPlayer.create(requireContext(), soundResId)?.apply {
-            isLooping = true
-            start()
-        }
-        setSelectedSoundUI(clickedView as LinearLayout)
-        selectedSoundOption = clickedView
-    }
-
-    private fun stopSound() {
-        mediaPlayer?.stop()
-        mediaPlayer?.release()
-        mediaPlayer = null
-        resetSoundUI()
-        selectedSoundOption = null
-    }
-
-    private fun setSelectedSoundUI(selectedLayout: LinearLayout) {
-        (selectedLayout.getChildAt(0) as? ImageView)?.setColorFilter(ContextCompat.getColor(requireContext(), R.color.orange))
-        (selectedLayout.getChildAt(1) as? TextView)?.setTextColor(ContextCompat.getColor(requireContext(), R.color.orange))
-    }
-
-    private fun resetSoundUI() {
-        (selectedSoundOption as? LinearLayout)?.let {
-            val grayColor = ContextCompat.getColor(requireContext(), R.color.gray_text)
-            (it.getChildAt(0) as? ImageView)?.setColorFilter(grayColor)
-            (it.getChildAt(1) as? TextView)?.setTextColor(grayColor)
         }
     }
 
@@ -158,8 +112,16 @@ class SleepTrackerFragment : Fragment() {
             calendarDates.add(CalendarDate(calendar.clone() as Calendar, isSelected = isToday))
             calendar.add(Calendar.DAY_OF_YEAR, 1)
         }
-        dateAdapter = DateAdapter(calendarDates) { date -> onDateSelected(date.calendar) }
+        dateAdapter = DateAdapter(calendarDates) { date ->
+            // Update visual selection state
+            calendarDates.find { it.isSelected }?.isSelected = false
+            date.isSelected = true
+            dateAdapter.notifyDataSetChanged()
+
+            onDateSelected(date.calendar)
+        }
         binding.dateRecyclerView.adapter = dateAdapter
+        binding.dateRecyclerView.layoutManager = LinearLayoutManager(context, LinearLayoutManager.HORIZONTAL, false)
         binding.dateRecyclerView.scrollToPosition(daysInPast)
     }
 
@@ -184,22 +146,14 @@ class SleepTrackerFragment : Fragment() {
         if (days in 0 until calendarDates.size) {
             calendarDates.find { it.isSelected }?.isSelected = false
             calendarDates[days].isSelected = true
-            dateAdapter.notifyDataSetChanged() // Easier to just notify all
+            dateAdapter.notifyDataSetChanged()
             binding.dateRecyclerView.scrollToPosition(days)
             onDateSelected(newDate)
         }
     }
 
-
-    override fun onStop() {
-        super.onStop()
-        stopSound()
-    }
-
     override fun onDestroyView() {
         super.onDestroyView()
-        mediaPlayer?.release()
-        mediaPlayer = null
         _binding = null
     }
 }
