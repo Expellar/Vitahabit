@@ -5,24 +5,27 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import androidx.core.os.bundleOf
 import androidx.fragment.app.Fragment
+import androidx.fragment.app.viewModels
 import androidx.navigation.fragment.findNavController
 import androidx.recyclerview.widget.LinearLayoutManager
-import com.example.sleeptrackermealplan.data.CalendarDate
+import com.example.sleeptrackermealplan.data.DailyReview
+import com.example.sleeptrackermealplan.data.ReviewStatus
 import com.example.sleeptrackermealplan.databinding.FragmentProgressBinding
 import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Locale
-import java.util.concurrent.TimeUnit
 
 class ProgressFragment : Fragment() {
 
     private var _binding: FragmentProgressBinding? = null
     private val binding get() = _binding!!
 
-    private lateinit var dateAdapter: DateAdapter
+    private val viewModel: ProgressViewModel by viewModels()
+    private lateinit var calendarAdapter: WeeklyReviewAdapter
+
     private var selectedDate: Calendar = Calendar.getInstance()
-    private val calendarDates = mutableListOf<CalendarDate>()
     private val daysInPast = 365
 
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View {
@@ -35,27 +38,115 @@ class ProgressFragment : Fragment() {
 
         setupCalendar()
         setupClickListeners()
+        observeViewModel()
+    }
+
+    private fun setupCalendar() {
+        // Initialize adapter with click listener
+        calendarAdapter = WeeklyReviewAdapter { dailyReview ->
+            // 1. Update the selected date variable
+            selectedDate = dailyReview.calendar
+            updateDateTitle(selectedDate)
+
+            // 2. VISUAL FIX: Update the list to show the new selection
+            // We take the current list, create a new copy with updated 'isSelected' states
+            val currentList = calendarAdapter.currentList
+            val updatedList = currentList.map { item ->
+                item.copy(isSelected = isSameDay(item.calendar, selectedDate))
+            }
+            calendarAdapter.submitList(updatedList)
+        }
+
+        binding.recyclerViewCalendar.apply {
+            layoutManager = LinearLayoutManager(context, LinearLayoutManager.HORIZONTAL, false)
+            adapter = calendarAdapter
+        }
     }
 
     private fun setupClickListeners() {
+        // Navigate to Meal Plan Progress
         binding.buttonViewMeal.setOnClickListener {
-            findNavController().navigate(R.id.action_progressFragment_to_mealPlanProgressFragment)
+            navigateToProgress(R.id.action_progressFragment_to_mealPlanProgressFragment)
         }
 
+        // Navigate to Sleep Tracker Progress
         binding.buttonViewSleep.setOnClickListener {
-            findNavController().navigate(R.id.action_progressFragment_to_sleepTrackerProgressFragment)
+            navigateToProgress(R.id.action_progressFragment_to_sleepTrackerProgressFragment)
         }
 
-        // We can add the date picker back to the main calendar later if you need it
+        // --- CALENDAR ICON CLICK ---
+        binding.btnOpenCalendar.setOnClickListener {
+            showDatePickerDialog()
+        }
     }
 
-    // --- All this calendar logic is copied from your MealPlanFragment ---
+    private fun showDatePickerDialog() {
+        val datePickerDialog = DatePickerDialog(
+            requireContext(),
+            { _, year, month, dayOfMonth ->
+                // Create a new calendar object for the picked date
+                val newDate = Calendar.getInstance()
+                newDate.set(year, month, dayOfMonth)
 
-    private fun onDateSelected(calendar: Calendar) {
-        selectedDate = calendar
-        updateDateTitle(calendar)
-        // TODO: Pass this date to a shared ViewModel
-        // viewModel.setSelectedDate(calendar)
+                // Update our selection
+                selectedDate = newDate
+                updateDateTitle(selectedDate)
+
+                // Update the visual list (highlight the new date)
+                val currentList = calendarAdapter.currentList
+                val updatedList = currentList.map { item ->
+                    item.copy(isSelected = isSameDay(item.calendar, selectedDate))
+                }
+                calendarAdapter.submitList(updatedList)
+
+                // Scroll the RecyclerView to the picked date
+                val index = updatedList.indexOfFirst { isSameDay(it.calendar, selectedDate) }
+                if (index != -1) {
+                    binding.recyclerViewCalendar.scrollToPosition(index)
+                }
+            },
+            selectedDate.get(Calendar.YEAR),
+            selectedDate.get(Calendar.MONTH),
+            selectedDate.get(Calendar.DAY_OF_MONTH)
+        )
+        // Optional: Limit the date picker range (e.g., can't pick future dates)
+        datePickerDialog.datePicker.maxDate = System.currentTimeMillis()
+        datePickerDialog.show()
+    }
+
+    private fun observeViewModel() {
+        viewModel.yearlyReviewStatus.observe(viewLifecycleOwner) { statusMap ->
+            val calendarList = mutableListOf<DailyReview>()
+            val calendar = Calendar.getInstance()
+            calendar.add(Calendar.DAY_OF_YEAR, -daysInPast)
+            val dateFormat = SimpleDateFormat("yyyy-MM-dd", Locale.getDefault())
+
+            // Generate dates
+            for (i in 0..daysInPast) {
+                val dateString = dateFormat.format(calendar.time)
+                val status = statusMap[dateString] ?: ReviewStatus.OKAY
+
+                // Check if this specific day matches our 'selectedDate'
+                val isSelected = isSameDay(calendar, selectedDate)
+
+                calendarList.add(DailyReview(calendar.clone() as Calendar, status, isSelected))
+                calendar.add(Calendar.DAY_OF_YEAR, 1)
+            }
+
+            calendarAdapter.submitList(calendarList)
+
+            // Scroll to the selected date (usually today) on first load
+            val scrollIndex = calendarList.indexOfFirst { isSameDay(it.calendar, selectedDate) }
+            if (scrollIndex != -1) {
+                binding.recyclerViewCalendar.scrollToPosition(scrollIndex)
+            }
+        }
+    }
+
+    private fun navigateToProgress(actionId: Int) {
+        val dateString = SimpleDateFormat("yyyy-MM-dd", Locale.getDefault()).format(selectedDate.time)
+        val bundle = bundleOf("selectedDate" to dateString)
+        findNavController().navigate(actionId, bundle)
     }
 
     private fun updateDateTitle(calendar: Calendar) {
@@ -69,29 +160,12 @@ class ProgressFragment : Fragment() {
 
     private fun isToday(calendar: Calendar): Boolean {
         val today = Calendar.getInstance()
-        return calendar.get(Calendar.YEAR) == today.get(Calendar.YEAR) &&
-                calendar.get(Calendar.DAY_OF_YEAR) == today.get(Calendar.DAY_OF_YEAR)
+        return isSameDay(calendar, today)
     }
 
-    private fun setupCalendar() {
-        calendarDates.clear()
-        val calendar = Calendar.getInstance().apply { add(Calendar.DAY_OF_YEAR, -daysInPast) }
-        repeat(daysInPast * 2) {
-            val isToday = it == daysInPast
-            calendarDates.add(CalendarDate(calendar.clone() as Calendar, isSelected = isToday))
-            calendar.add(Calendar.DAY_OF_YEAR, 1)
-        }
-
-        dateAdapter = DateAdapter(calendarDates) { date ->
-            calendarDates.find { it.isSelected }?.isSelected = false
-            date.isSelected = true
-            dateAdapter.notifyDataSetChanged()
-            onDateSelected(date.calendar)
-        }
-
-        binding.recyclerViewCalendar.adapter = dateAdapter
-        binding.recyclerViewCalendar.scrollToPosition(daysInPast)
-        onDateSelected(Calendar.getInstance())
+    private fun isSameDay(cal1: Calendar, cal2: Calendar): Boolean {
+        return cal1.get(Calendar.YEAR) == cal2.get(Calendar.YEAR) &&
+                cal1.get(Calendar.DAY_OF_YEAR) == cal2.get(Calendar.DAY_OF_YEAR)
     }
 
     override fun onDestroyView() {

@@ -65,27 +65,13 @@
     </fragment>
 
     <fragment
-        android:id="@+id/mealPlanProgressFragment"
-        android:name="com.example.sleeptrackermealplan.MealPlanProgressFragment"
-        android:label="Meal Plan Progress"
-        tools:layout="@layout/fragment_meal_plan_progress" />
-
-    <fragment
-        android:id="@+id/sleepTrackerProgressFragment"
-        android:name="com.example.sleeptrackermealplan.SleepTrackerProgressFragment"
-        android:label="Sleep Tracker Progress"
-        tools:layout="@layout/fragment_sleep_tracker_progress" />
-
-    <fragment
         android:id="@+id/nav_progress"
         android:name="com.example.sleeptrackermealplan.ProgressFragment"
         android:label="Progress"
         tools:layout="@layout/fragment_progress">
-
         <action
             android:id="@+id/action_progressFragment_to_mealPlanProgressFragment"
             app:destination="@id/mealPlanProgressFragment" />
-
         <action
             android:id="@+id/action_progressFragment_to_sleepTrackerProgressFragment"
             app:destination="@id/sleepTrackerProgressFragment" />
@@ -122,6 +108,7 @@
         android:name="com.example.sleeptrackermealplan.SoundsSettingsFragment"
         android:label="Sound &amp; Haptics"
         tools:layout="@layout/fragment_sounds_settings" />
+
     <fragment
         android:id="@+id/mealRemindersFragment"
         android:name="com.example.sleeptrackermealplan.MealRemindersFragment"
@@ -134,20 +121,23 @@
         tools:layout="@layout/fragment_sleep_reminders" />
 
     <fragment
-        android:id="@+id/recipeDetailFragment"
-        android:name="com.example.sleeptrackermealplan.RecipeDetailFragment"
-        android:label="Recipe Details"
-        tools:layout="@layout/fragment_recipe_detail">
-
-        <argument
-            android:name="selectedFood"
-            app:argType="com.example.sleeptrackermealplan.data.FoodItem" />
-
+        android:id="@+id/foodSelectionFragment"
+        android:name="com.example.sleeptrackermealplan.FoodSelectionFragment"
+        android:label="FoodSelectionFragment"
+        tools:layout="@layout/fragment_food_selection">
         <argument
             android:name="mealType"
             app:argType="string" />
-
+        <action
+            android:id="@+id/action_foodSelectionFragment_to_recipeDetailFragment"
+            app:destination="@id/recipeDetailFragment" />
     </fragment>
+
+    <fragment
+        android:id="@+id/recipeDetailFragment"
+        android:name="com.example.sleeptrackermealplan.RecipeDetailFragment"
+        android:label="Recipe Details"
+        tools:layout="@layout/fragment_recipe_detail" />
 
     <fragment
         android:id="@+id/profileFragment"
@@ -158,11 +148,13 @@
             android:id="@+id/action_profileFragment_to_editProfileFragment"
             app:destination="@id/editProfileFragment" />
     </fragment>
+
     <fragment
         android:id="@+id/editProfileFragment"
         android:name="com.example.sleeptrackermealplan.EditProfileFragment"
         android:label="Edit Profile"
         tools:layout="@layout/fragment_edit_profile" />
+
     <fragment
         android:id="@+id/communityFragment"
         android:name="com.example.sleeptrackermealplan.CommunityFragment"
@@ -199,16 +191,19 @@
         tools:layout="@layout/fragment_daily_review" />
 
     <fragment
-        android:id="@+id/foodSelectionFragment"
-        android:name="com.example.sleeptrackermealplan.FoodSelectionFragment"
-        android:label="FoodSelectionFragment"
-        tools:layout="@layout/fragment_food_selection">
-        <argument
-            android:name="mealType"
-            app:argType="string" />
+        android:id="@+id/mealPlanProgressFragment"
+        android:name="com.example.sleeptrackermealplan.MealPlanProgressFragment"
+        android:label="Meal Plan Progress"
+        tools:layout="@layout/fragment_meal_plan_progress">
         <action
-            android:id="@+id/action_foodSelectionFragment_to_recipeDetailFragment"
-            app:destination="@id/recipeDetailFragment" />
+            android:id="@+id/action_mealPlanProgressFragment_to_foodSelectionFragment"
+            app:destination="@id/foodSelectionFragment" />
     </fragment>
+
+    <fragment
+        android:id="@+id/sleepTrackerProgressFragment"
+        android:name="com.example.sleeptrackermealplan.SleepTrackerProgressFragment"
+        android:label="Sleep Tracker Progress"
+        tools:layout="@layout/fragment_sleep_tracker_progress" />
 
 </navigation>

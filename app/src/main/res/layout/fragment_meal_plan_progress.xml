@@ -43,18 +43,155 @@
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toBottomOf="@id/appBarLayout" />
 
-        <ImageView
-            android:id="@+id/graph_nutrients"
+        <com.google.android.material.card.MaterialCardView
+            android:id="@+id/card_nutrients"
             android:layout_width="0dp"
-            android:layout_height="180dp"
-            android:layout_margin="16dp"
-            android:src="@drawable/palceholder"
-            android:background="#2C2C2C"
-            android:scaleType="centerCrop"
-            app:layout_constraintTop_toBottomOf="@id/title_meal_plan"
-            app:layout_constraintStart_toStartOf="parent"
+            android:layout_height="wrap_content"
+            android:layout_marginHorizontal="16dp"
+            android:layout_marginTop="24dp"
+            app:cardBackgroundColor="#2C2C2C"
+            app:cardCornerRadius="16dp"
+            app:cardElevation="0dp"
             app:layout_constraintEnd_toEndOf="parent"
-            tools:srcCompat="@tools:sample/backgrounds/scenic" />
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/title_meal_plan">
+
+            <androidx.constraintlayout.widget.ConstraintLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:padding="16dp">
+
+                <TextView
+                    android:id="@+id/nutrients_title"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Nutrients Goal"
+                    android:textColor="@android:color/white"
+                    android:textSize="18sp"
+                    android:textStyle="bold"
+                    app:layout_constraintStart_toStartOf="parent"
+                    app:layout_constraintTop_toTopOf="parent" />
+
+                <TextView
+                    android:id="@+id/label_protein"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="16dp"
+                    android:text="Protein"
+                    android:textColor="@android:color/white"
+                    app:layout_constraintStart_toStartOf="parent"
+                    app:layout_constraintTop_toBottomOf="@id/nutrients_title" />
+                <ProgressBar
+                    android:id="@+id/progress_protein"
+                    style="?android:attr/progressBarStyleHorizontal"
+                    android:layout_width="0dp"
+                    android:layout_height="8dp"
+                    android:layout_marginTop="4dp"
+                    android:progressDrawable="@drawable/progress_bar_custom"
+                    app:layout_constraintEnd_toEndOf="parent"
+                    app:layout_constraintStart_toStartOf="parent"
+                    app:layout_constraintTop_toBottomOf="@id/label_protein"
+                    tools:progress="30" />
+                <TextView
+                    android:id="@+id/text_protein_progress"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:textColor="#AEAEB2"
+                    android:textSize="12sp"
+                    app:layout_constraintStart_toStartOf="parent"
+                    app:layout_constraintTop_toBottomOf="@id/progress_protein"
+                    tools:text="21/88g" />
+                <TextView
+                    android:id="@+id/text_protein_remaining"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:textColor="#AEAEB2"
+                    android:textSize="12sp"
+                    app:layout_constraintEnd_toEndOf="parent"
+                    app:layout_constraintTop_toBottomOf="@id/progress_protein"
+                    tools:text="67g less" />
+
+                <TextView
+                    android:id="@+id/label_carb"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="16dp"
+                    android:text="Carb"
+                    android:textColor="@android:color/white"
+                    app:layout_constraintStart_toStartOf="parent"
+                    app:layout_constraintTop_toBottomOf="@id/text_protein_progress" />
+                <ProgressBar
+                    android:id="@+id/progress_carb"
+                    style="?android:attr/progressBarStyleHorizontal"
+                    android:layout_width="0dp"
+                    android:layout_height="8dp"
+                    android:layout_marginTop="4dp"
+                    android:progressDrawable="@drawable/progress_bar_custom"
+                    app:layout_constraintEnd_toEndOf="parent"
+                    app:layout_constraintStart_toStartOf="parent"
+                    app:layout_constraintTop_toBottomOf="@id/label_carb"
+                    tools:progress="70" />
+                <TextView
+                    android:id="@+id/text_carb_progress"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:textColor="#AEAEB2"
+                    android:textSize="12sp"
+                    app:layout_constraintStart_toStartOf="parent"
+                    app:layout_constraintTop_toBottomOf="@id/progress_carb"
+                    tools:text="159/220g" />
+                <TextView
+                    android:id="@+id/text_carb_remaining"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:textColor="#AEAEB2"
+                    android:textSize="12sp"
+                    app:layout_constraintEnd_toEndOf="parent"
+                    app:layout_constraintTop_toBottomOf="@id/progress_carb"
+                    tools:text="61g less" />
+
+                <TextView
+                    android:id="@+id/label_fat"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="16dp"
+                    android:text="Fat"
+                    android:textColor="@android:color/white"
+                    app:layout_constraintStart_toStartOf="parent"
+                    app:layout_constraintTop_toBottomOf="@id/text_carb_progress" />
+                <ProgressBar
+                    android:id="@+id/progress_fat"
+                    style="?android:attr/progressBarStyleHorizontal"
+                    android:layout_width="0dp"
+                    android:layout_height="8dp"
+                    android:layout_marginTop="4dp"
+                    android:progressDrawable="@drawable/progress_bar_custom"
+                    app:layout_constraintEnd_toEndOf="parent"
+                    app:layout_constraintStart_toStartOf="parent"
+                    app:layout_constraintTop_toBottomOf="@id/label_fat"
+                    tools:progress="10" />
+                <TextView
+                    android:id="@+id/text_fat_progress"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:textColor="#AEAEB2"
+                    android:textSize="12sp"
+                    app:layout_constraintStart_toStartOf="parent"
+                    app:layout_constraintTop_toBottomOf="@id/progress_fat"
+                    tools:text="6/66g" />
+                <TextView
+                    android:id="@+id/text_fat_remaining"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:textColor="#AEAEB2"
+                    android:textSize="12sp"
+                    app:layout_constraintEnd_toEndOf="parent"
+                    app:layout_constraintTop_toBottomOf="@id/progress_fat"
+                    tools:text="60g less" />
+
+            </androidx.constraintlayout.widget.ConstraintLayout>
+        </com.google.android.material.card.MaterialCardView>
+
         <TextView
             android:id="@+id/title_today_meals"
             android:layout_width="wrap_content"
@@ -66,34 +203,60 @@
             android:textSize="20sp"
             android:textStyle="bold"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@id/graph_nutrients" />
-
-        <Button
-            android:id="@+id/button_meal_filter"
-            style="@style/Widget.MaterialComponents.Button.OutlinedButton"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginEnd="16dp"
-            android:text="Breakfast"
-            android:textColor="@android:color/white"
-            app:icon="@drawable/ic_arrow_down"
-            app:iconTint="@android:color/white"
-            app:strokeColor="#80FFFFFF"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintTop_toTopOf="@id/title_today_meals"
-            app:layout_constraintBottom_toBottomOf="@id/title_today_meals" />
+            app:layout_constraintTop_toBottomOf="@id/card_nutrients" />
 
         <androidx.recyclerview.widget.RecyclerView
             android:id="@+id/recycler_view_today_meals"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_margin="16dp"
+            android:layout_marginHorizontal="16dp"
+            android:layout_marginTop="12dp"
+            android:visibility="visible"
             app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager"
             app:layout_constraintTop_toBottomOf="@id/title_today_meals"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintEnd_toEndOf="parent"
             tools:itemCount="2"
-            tools:listitem="@layout/list_item_today_meal" />
+            tools:listitem="@layout/item_today_meal" />
+
+        <com.google.android.material.card.MaterialCardView
+            android:id="@+id/card_no_plans"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginHorizontal="16dp"
+            android:layout_marginTop="12dp"
+            android:visibility="gone"
+            app:cardBackgroundColor="#2C2C2C"
+            app:cardCornerRadius="12dp"
+            app:layout_constraintTop_toBottomOf="@id/title_today_meals"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintEnd_toEndOf="parent">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="24dp"
+                android:gravity="center">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="No plans yet"
+                    android:textColor="@android:color/white"
+                    android:textStyle="bold"
+                    android:textSize="16sp"/>
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Click to add an item"
+                    android:textColor="@color/orange"
+                    android:layout_marginTop="4dp"
+                    android:textSize="14sp"/>
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
         <TextView
             android:id="@+id/title_find_food"
             android:layout_width="wrap_content"
@@ -107,38 +270,23 @@
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toBottomOf="@id/recycler_view_today_meals" />
 
-        <LinearLayout
-            android:id="@+id/find_food_layout"
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/recycler_view_find_food"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
+            android:layout_marginTop="12dp"
+            android:clipToPadding="false"
             android:orientation="horizontal"
             android:paddingHorizontal="12dp"
-            app:layout_constraintTop_toBottomOf="@id/title_find_food"
+            app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintHorizontal_bias="0.0"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintEnd_toEndOf="parent">
-
-            <com.google.android.material.card.MaterialCardView
-                android:id="@+id/card_find_breakfast"
-                android:layout_width="0dp"
-                android:layout_height="180dp"
-                android:layout_weight="1"
-                android:layout_marginHorizontal="4dp"
-                app:cardBackgroundColor="#483D8B"
-                app:cardCornerRadius="16dp">
-            </com.google.android.material.card.MaterialCardView>
-
-            <com.google.android.material.card.MaterialCardView
-                android:id="@+id/card_find_lunch"
-                android:layout_width="0dp"
-                android:layout_height="180dp"
-                android:layout_weight="1"
-                android:layout_marginHorizontal="4dp"
-                app:cardBackgroundColor="#483D8B"
-                app:cardCornerRadius="16dp">
-            </com.google.android.material.card.MaterialCardView>
-
-        </LinearLayout>
+            app:layout_constraintTop_toBottomOf="@id/title_find_food"
+            app:layout_constraintVertical_bias="1.0"
+            tools:itemCount="3"
+            tools:listitem="@layout/item_find_food_card" />
 
     </androidx.constraintlayout.widget.ConstraintLayout>
 </ScrollView>
