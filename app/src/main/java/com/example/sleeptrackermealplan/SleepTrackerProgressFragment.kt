@@ -1,10 +1,16 @@
 package com.example.sleeptrackermealplan
 
+import android.app.AlarmManager
+import android.app.PendingIntent
+import android.app.TimePickerDialog
+import android.content.Context
+import android.content.Intent
 import android.graphics.Color
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.Toast
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.MutableLiveData
@@ -15,10 +21,8 @@ import com.example.sleeptrackermealplan.data.SleepSession
 import com.example.sleeptrackermealplan.databinding.FragmentSleepTrackerProgressBinding
 import com.example.sleeptrackermealplan.repository.UserRepository
 import kotlinx.coroutines.launch
-import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Date
-import java.util.Locale
 
 class SleepTrackerProgressFragment : Fragment() {
 
@@ -42,8 +46,106 @@ class SleepTrackerProgressFragment : Fragment() {
         viewModel.loadData()
 
         setupExpandableCard()
-        updateScheduleCards() // <-- NEW: Update the countdowns
+        setupAlarmLogic() // <--- NEW: Setup the alarm clicks and switches
         observeViewModel()
+    }
+
+    private fun setupAlarmLogic() {
+        // 1. Load Saved Alarm Time from SharedPreferences
+        val sharedPrefs = requireContext().getSharedPreferences("AlarmPrefs", Context.MODE_PRIVATE)
+        val savedHour = sharedPrefs.getInt("ALARM_HOUR", 6) // Default 6
+        val savedMinute = sharedPrefs.getInt("ALARM_MINUTE", 0) // Default 00
+        val isAlarmOn = sharedPrefs.getBoolean("ALARM_ON", true)
+
+        // 2. Update UI with saved time
+        updateAlarmUI(savedHour, savedMinute)
+        binding.switchAlarm.isChecked = isAlarmOn
+
+        // 3. Click Listener to Pick Time
+        binding.cardAlarm.setOnClickListener {
+            val currentHour = sharedPrefs.getInt("ALARM_HOUR", 6)
+            val currentMinute = sharedPrefs.getInt("ALARM_MINUTE", 0)
+
+            TimePickerDialog(requireContext(), { _, hour, minute ->
+                // Save new time
+                sharedPrefs.edit()
+                    .putInt("ALARM_HOUR", hour)
+                    .putInt("ALARM_MINUTE", minute)
+                    .putBoolean("ALARM_ON", true) // Auto turn on when changed
+                    .apply()
+
+                binding.switchAlarm.isChecked = true
+                updateAlarmUI(hour, minute)
+                scheduleAlarm(hour, minute)
+
+            }, currentHour, currentMinute, false).show()
+        }
+
+        // 4. Switch Toggle Listener
+        binding.switchAlarm.setOnCheckedChangeListener { _, isChecked ->
+            sharedPrefs.edit().putBoolean("ALARM_ON", isChecked).apply()
+            if (isChecked) {
+                val hour = sharedPrefs.getInt("ALARM_HOUR", 6)
+                val minute = sharedPrefs.getInt("ALARM_MINUTE", 0)
+                scheduleAlarm(hour, minute)
+            } else {
+                cancelAlarm()
+            }
+        }
+    }
+
+    private fun updateAlarmUI(hour: Int, minute: Int) {
+        // Format time (e.g., 06:30 AM)
+        val calendar = Calendar.getInstance()
+        calendar.set(Calendar.HOUR_OF_DAY, hour)
+        calendar.set(Calendar.MINUTE, minute)
+
+        val format = java.text.SimpleDateFormat("hh:mm a", java.util.Locale.getDefault())
+        val timeString = format.format(calendar.time)
+
+        binding.textAlarmTime.text = "Alarm, $timeString"
+
+        // Update countdown text
+        updateScheduleCards(hour, minute)
+    }
+
+    private fun scheduleAlarm(hour: Int, minute: Int) {
+        val alarmManager = requireContext().getSystemService(Context.ALARM_SERVICE) as AlarmManager
+        val intent = Intent(requireContext(), AlarmReceiver::class.java)
+
+        // Use FLAG_IMMUTABLE (Recommended for Android 12+)
+        val pendingIntent = PendingIntent.getBroadcast(
+            requireContext(), 0, intent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
+
+        val calendar = Calendar.getInstance().apply {
+            set(Calendar.HOUR_OF_DAY, hour)
+            set(Calendar.MINUTE, minute)
+            set(Calendar.SECOND, 0)
+        }
+
+        // If time has passed, set for tomorrow
+        if (calendar.timeInMillis <= System.currentTimeMillis()) {
+            calendar.add(Calendar.DAY_OF_YEAR, 1)
+        }
+
+        try {
+            // Use setExactAndAllowWhileIdle for reliable alarms
+            alarmManager.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, calendar.timeInMillis, pendingIntent)
+            Toast.makeText(requireContext(), "Alarm set for ${calendar.time}", Toast.LENGTH_SHORT).show()
+        } catch (e: SecurityException) {
+            Toast.makeText(requireContext(), "Permission needed for exact alarm", Toast.LENGTH_SHORT).show()
+        }
+    }
+
+    private fun cancelAlarm() {
+        val alarmManager = requireContext().getSystemService(Context.ALARM_SERVICE) as AlarmManager
+        val intent = Intent(requireContext(), AlarmReceiver::class.java)
+        val pendingIntent = PendingIntent.getBroadcast(
+            requireContext(), 0, intent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
+        alarmManager.cancel(pendingIntent)
+        Toast.makeText(requireContext(), "Alarm cancelled", Toast.LENGTH_SHORT).show()
     }
 
     private fun setupExpandableCard() {
@@ -67,23 +169,20 @@ class SleepTrackerProgressFragment : Fragment() {
         }
     }
 
-    // --- NEW FUNCTION TO CALCULATE COUNTDOWNS ---
-    private fun updateScheduleCards() {
-        // Default Target Times (9:00 PM and 6:00 AM)
+    private fun updateScheduleCards(alarmHour: Int, alarmMinute: Int) {
+        // Bedtime Logic (Default 9pm for now)
         val bedtimeHour = 21
         val bedtimeMinute = 0
-        val alarmHour = 6
-        val alarmMinute = 0
 
-        // 1. Calculate Bedtime
         val now = Calendar.getInstance()
-        val bedtime = Calendar.getInstance()
-        bedtime.set(Calendar.HOUR_OF_DAY, bedtimeHour)
-        bedtime.set(Calendar.MINUTE, bedtimeMinute)
-        bedtime.set(Calendar.SECOND, 0)
+        val bedtime = Calendar.getInstance().apply {
+            set(Calendar.HOUR_OF_DAY, bedtimeHour)
+            set(Calendar.MINUTE, bedtimeMinute)
+            set(Calendar.SECOND, 0)
+        }
 
         if (bedtime.before(now)) {
-            bedtime.add(Calendar.DAY_OF_YEAR, 1) // If 9pm passed, target 9pm tomorrow
+            bedtime.add(Calendar.DAY_OF_YEAR, 1)
         }
 
         val diffBedtime = bedtime.timeInMillis - now.timeInMillis
@@ -93,13 +192,13 @@ class SleepTrackerProgressFragment : Fragment() {
         binding.textBedtimeTime.text = "Bedtime, ${String.format("%02d:%02d", bedtimeHour, bedtimeMinute)}pm"
         binding.textBedtimeCountdown.text = "in ${bedHours}hours ${bedMins}minutes"
 
-        // 2. Calculate Alarm
-        val alarm = Calendar.getInstance()
-        alarm.set(Calendar.HOUR_OF_DAY, alarmHour)
-        alarm.set(Calendar.MINUTE, alarmMinute)
-        alarm.set(Calendar.SECOND, 0)
+        // Alarm Logic (Uses the passed variables now)
+        val alarm = Calendar.getInstance().apply {
+            set(Calendar.HOUR_OF_DAY, alarmHour)
+            set(Calendar.MINUTE, alarmMinute)
+            set(Calendar.SECOND, 0)
+        }
 
-        // Alarm is usually for the next morning
         if (alarm.before(now)) {
             alarm.add(Calendar.DAY_OF_YEAR, 1)
         }
@@ -108,7 +207,6 @@ class SleepTrackerProgressFragment : Fragment() {
         val alarmHours = diffAlarm / (1000 * 60 * 60)
         val alarmMins = (diffAlarm / (1000 * 60)) % 60
 
-        binding.textAlarmTime.text = "Alarm, ${String.format("%02d:%02d", alarmHour, alarmMinute)}am"
         binding.textAlarmCountdown.text = "in ${alarmHours}hours ${alarmMins}minutes"
     }
 

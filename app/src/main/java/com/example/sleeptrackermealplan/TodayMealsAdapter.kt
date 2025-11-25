@@ -3,10 +3,15 @@ package com.example.sleeptrackermealplan
 import android.view.LayoutInflater
 import android.view.ViewGroup
 import androidx.recyclerview.widget.RecyclerView
+import com.bumptech.glide.Glide
 import com.example.sleeptrackermealplan.databinding.ItemTodayMealBinding
 
-// Placeholder data model
-data class PlaceholderMeal(val name: String, val calories: String)
+// Updated data model to include imageUrl
+data class PlaceholderMeal(
+    val name: String,
+    val calories: String,
+    val imageUrl: String? = null
+)
 
 class TodayMealsAdapter(private val items: List<PlaceholderMeal>) :
     RecyclerView.Adapter<TodayMealsAdapter.ViewHolder>() {
@@ -26,6 +31,17 @@ class TodayMealsAdapter(private val items: List<PlaceholderMeal>) :
         fun bind(item: PlaceholderMeal) {
             binding.textMealName.text = item.name
             binding.textMealCalories.text = item.calories
+
+            // Load Image using Glide
+            if (!item.imageUrl.isNullOrEmpty()) {
+                Glide.with(binding.root.context)
+                    .load(item.imageUrl)
+                    .centerCrop()
+                    .placeholder(R.drawable.palceholder) // Ensure this drawable exists
+                    .into(binding.imageMeal) // Assumes your ImageView ID is 'imageMeal'
+            } else {
+                binding.imageMeal.setImageResource(R.drawable.palceholder)
+            }
         }
     }
 }

@@ -44,8 +44,10 @@ class EditProfileFragment : Fragment() {
     private fun setupClickListeners() {
         binding.toolbar.setNavigationOnClickListener { findNavController().navigateUp() }
 
-        // This function will be called from the bottom sheet when an avatar is picked.
-        val onAvatarSelected = { url: String ->
+        // --- FIX IS HERE ---
+        // We explicitly define the type as: (String) -> Unit
+        // This tells Kotlin to ignore the result of the Glide command
+        val onAvatarSelected: (String) -> Unit = { url ->
             selectedAvatarUrl = url
             Glide.with(this)
                 .load(url)
@@ -108,4 +110,3 @@ class EditProfileFragment : Fragment() {
         _binding = null
     }
 }
-

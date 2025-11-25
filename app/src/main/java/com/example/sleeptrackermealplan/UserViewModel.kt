@@ -27,16 +27,31 @@ class UserViewModel : ViewModel() {
     fun fetchCurrentUserProfile() {
         auth.currentUser?.uid?.let { uid ->
             viewModelScope.launch {
-                _isLoading.value = true // Start loading
+                _isLoading.value = true
                 try {
                     _userProfile.value = userRepository.getUserProfile()
                 } catch (e: Exception) {
                     _userProfile.value = null
                 } finally {
-                    _isLoading.value = false // Stop loading
+                    _isLoading.value = false
+                }
+            }
+        }
+    }
+
+    // --- NEW FUNCTION TO UPDATE SINGLE FIELDS ---
+    fun updateUserProfileField(field: String, value: Any) {
+        auth.currentUser?.uid?.let {
+            viewModelScope.launch {
+                try {
+                    // Update Firestore
+                    userRepository.updateUserProfile(mapOf(field to value))
+                    // Refresh data to update UI
+                    fetchCurrentUserProfile()
+                } catch (e: Exception) {
+                    // Handle error (optional)
                 }
             }
         }
     }
 }
-

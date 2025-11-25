@@ -8,6 +8,7 @@ import androidx.core.os.bundleOf
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
 import androidx.navigation.fragment.findNavController
+import androidx.recyclerview.widget.LinearLayoutManager
 import com.example.sleeptrackermealplan.databinding.FragmentMealPlanProgressBinding
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -33,20 +34,17 @@ class MealPlanProgressFragment : Fragment() {
             findNavController().popBackStack()
         }
 
-        // Setup lists
+        binding.cardNoPlans.setOnClickListener {
+            findNavController().navigate(R.id.action_mealPlanProgressFragment_to_nav_meal_plan)
+        }
+
         setupTodayMealsList()
         setupFindFoodList()
 
-        // --- NEW: Get the date passed from the previous screen ---
         val dateArg = arguments?.getString("selectedDate")
-
         if (dateArg != null) {
-            // Load the specific date user selected
             viewModel.loadPlanForDate(dateArg)
-            // Update title to show we are looking at history
-            // binding.titleMealPlan.text = "Meal Plan ($dateArg)"
         } else {
-            // Fallback to today
             val todayKey = SimpleDateFormat("yyyy-MM-dd", Locale.getDefault()).format(Date())
             viewModel.loadPlanForDate(todayKey)
         }
@@ -54,24 +52,33 @@ class MealPlanProgressFragment : Fragment() {
         observeViewModel()
     }
 
-    // ... (The rest of the file: observeViewModel, setupFindFoodList, etc. remains the same) ...
-    // Ensure you copy the rest of the functions from the previous version I gave you.
-    // I am omitting them here for brevity, but keep your existing logic for finding food/updating UI.
-
     private fun observeViewModel() {
         viewModel.selectedDailyPlan.observe(viewLifecycleOwner) { plan ->
             val mealsList = mutableListOf<PlaceholderMeal>()
 
+            // Variables for calorie calculation
+            var breakfastCal = 0
+            var lunchCal = 0
+            var dinnerCal = 0
+
+            // --- FIXED: Passing food.imageUrl to the list ---
             viewModel.breakfastOptions.value?.find { it.id == plan?.breakfastId }?.let { food ->
-                mealsList.add(PlaceholderMeal("${food.name} (Breakfast)", "${food.calories} kcal"))
+                mealsList.add(PlaceholderMeal("${food.name} (Breakfast)", "${food.calories} kcal", food.imageUrl))
+                breakfastCal = food.calories
             }
             viewModel.lunchOptions.value?.find { it.id == plan?.lunchId }?.let { food ->
-                mealsList.add(PlaceholderMeal("${food.name} (Lunch)", "${food.calories} kcal"))
+                mealsList.add(PlaceholderMeal("${food.name} (Lunch)", "${food.calories} kcal", food.imageUrl))
+                lunchCal = food.calories
             }
             viewModel.dinnerOptions.value?.find { it.id == plan?.dinnerId }?.let { food ->
-                mealsList.add(PlaceholderMeal("${food.name} (Dinner)", "${food.calories} kcal"))
+                mealsList.add(PlaceholderMeal("${food.name} (Dinner)", "${food.calories} kcal", food.imageUrl))
+                dinnerCal = food.calories
             }
 
+            // --- UPDATE CALORIE BARS ---
+            updateCalorieUI(breakfastCal, lunchCal, dinnerCal)
+
+            // --- UPDATE LIST ---
             if (mealsList.isEmpty()) {
                 binding.cardNoPlans.visibility = View.VISIBLE
                 binding.recyclerViewTodayMeals.visibility = View.GONE
@@ -82,9 +89,29 @@ class MealPlanProgressFragment : Fragment() {
                 binding.recyclerViewTodayMeals.adapter = adapter
             }
         }
+
         viewModel.breakfastOptions.observe(viewLifecycleOwner) { updateFindFoodCards() }
         viewModel.lunchOptions.observe(viewLifecycleOwner) { updateFindFoodCards() }
         viewModel.dinnerOptions.observe(viewLifecycleOwner) { updateFindFoodCards() }
+    }
+
+    private fun updateCalorieUI(breakfast: Int, lunch: Int, dinner: Int) {
+        val dailyGoal = 2000
+        val total = breakfast + lunch + dinner
+
+        binding.totalCaloriesValue.text = "$total / $dailyGoal kcal"
+
+        binding.progressBreakfast.max = 800
+        binding.progressBreakfast.progress = breakfast
+        binding.textBreakfastCal.text = "$breakfast kcal"
+
+        binding.progressLunch.max = 1000
+        binding.progressLunch.progress = lunch
+        binding.textLunchCal.text = "$lunch kcal"
+
+        binding.progressDinner.max = 1000
+        binding.progressDinner.progress = dinner
+        binding.textDinnerCal.text = "$dinner kcal"
     }
 
     private fun setupFindFoodList() {
@@ -98,7 +125,7 @@ class MealPlanProgressFragment : Fragment() {
             findNavController().navigate(R.id.action_mealPlanProgressFragment_to_foodSelectionFragment, bundle)
         }
         binding.recyclerViewFindFood.adapter = findFoodAdapter
-        binding.recyclerViewFindFood.layoutManager = androidx.recyclerview.widget.LinearLayoutManager(requireContext(), androidx.recyclerview.widget.LinearLayoutManager.HORIZONTAL, false)
+        binding.recyclerViewFindFood.layoutManager = LinearLayoutManager(requireContext(), LinearLayoutManager.HORIZONTAL, false)
     }
 
     private fun updateFindFoodCards() {
@@ -114,7 +141,10 @@ class MealPlanProgressFragment : Fragment() {
         findFoodAdapter.updateData(updatedItems)
     }
 
-    private fun setupTodayMealsList() { }
+    private fun setupTodayMealsList() {
+        binding.recyclerViewTodayMeals.layoutManager = LinearLayoutManager(requireContext())
+        binding.recyclerViewTodayMeals.isNestedScrollingEnabled = false
+    }
 
     override fun onDestroyView() {
         super.onDestroyView()

@@ -5,8 +5,9 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="#212121"
-    tools:context=".MealPlanFragment"
-    android:paddingBottom="80dp">
+    android:fitsSystemWindows="true"
+    android:paddingBottom="80dp"
+    tools:context=".MealPlanFragment">
 
     <com.google.android.material.appbar.AppBarLayout
         android:id="@+id/appBarLayout"
@@ -129,7 +130,7 @@
         android:layout_height="wrap_content"
         android:layout_marginHorizontal="16dp"
         android:layout_marginTop="16dp"
-        android:layout_marginBottom="16dp"
+        android:layout_marginBottom="100dp"
         android:backgroundTint="#F0A837"
         android:paddingVertical="14dp"
         android:text="Set reminders on your phone"

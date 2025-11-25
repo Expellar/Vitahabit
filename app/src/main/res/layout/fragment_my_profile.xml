@@ -64,7 +64,7 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginTop="16dp"
-        android:text="Alpan"
+        android:text="Loading..."
         android:textColor="@android:color/white"
         android:textSize="22sp"
         android:textStyle="bold"
@@ -86,7 +86,7 @@
             android:id="@+id/following_count"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="10"
+            android:text="0"
             android:textColor="@android:color/white"
             android:textStyle="bold"/>
         <TextView
@@ -100,7 +100,7 @@
             android:id="@+id/follower_count"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="50"
+            android:text="0"
             android:textColor="@android:color/white"
             android:textStyle="bold"/>
         <TextView
@@ -134,63 +134,63 @@
         <TextView
             android:id="@+id/value_gender"
             style="@style/ProfileValueStyle"
-            android:text="Male"
+            android:text="--"
             app:layout_constraintTop_toTopOf="@id/label_gender"
             app:layout_constraintBottom_toBottomOf="@id/label_gender"
             app:layout_constraintEnd_toEndOf="parent" />
 
         <TextView
-            android:id="@+id/label_age"
+            android:id="@+id/label_birthdate"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Age"
+            android:text="Birthdate"
             android:textColor="@android:color/darker_gray"
             android:layout_marginTop="24dp"
             app:layout_constraintTop_toBottomOf="@id/label_gender"
             app:layout_constraintStart_toStartOf="parent"/>
 
         <TextView
-            android:id="@+id/value_age"
+            android:id="@+id/value_birthdate"
             style="@style/ProfileValueStyle"
-            android:text="30"
-            app:layout_constraintTop_toTopOf="@id/label_age"
-            app:layout_constraintBottom_toBottomOf="@id/label_age"
+            android:text="--/--/--"
+            app:layout_constraintTop_toTopOf="@id/label_birthdate"
+            app:layout_constraintBottom_toBottomOf="@id/label_birthdate"
             app:layout_constraintEnd_toEndOf="parent" />
 
         <TextView
-            android:id="@+id/label_weight"
+            android:id="@+id/label_calories"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Weight"
+            android:text="Daily Calories"
             android:textColor="@android:color/darker_gray"
             android:layout_marginTop="24dp"
-            app:layout_constraintTop_toBottomOf="@id/label_age"
+            app:layout_constraintTop_toBottomOf="@id/label_birthdate"
             app:layout_constraintStart_toStartOf="parent"/>
 
         <TextView
-            android:id="@+id/value_weight"
+            android:id="@+id/value_calories"
             style="@style/ProfileValueStyle"
-            android:text="75.0 kg"
-            app:layout_constraintTop_toTopOf="@id/label_weight"
-            app:layout_constraintBottom_toBottomOf="@id/label_weight"
+            android:text="2000 kcal"
+            app:layout_constraintTop_toTopOf="@id/label_calories"
+            app:layout_constraintBottom_toBottomOf="@id/label_calories"
             app:layout_constraintEnd_toEndOf="parent" />
 
         <TextView
-            android:id="@+id/label_height"
+            android:id="@+id/label_sleep_goal"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Height"
+            android:text="Sleep Goal"
             android:textColor="@android:color/darker_gray"
             android:layout_marginTop="24dp"
-            app:layout_constraintTop_toBottomOf="@id/label_weight"
+            app:layout_constraintTop_toBottomOf="@id/label_calories"
             app:layout_constraintStart_toStartOf="parent"/>
 
         <TextView
-            android:id="@+id/value_height"
+            android:id="@+id/value_sleep_goal"
             style="@style/ProfileValueStyle"
-            android:text="175.0 cm"
-            app:layout_constraintTop_toTopOf="@id/label_height"
-            app:layout_constraintBottom_toBottomOf="@id/label_height"
+            android:text="8.0 hrs"
+            app:layout_constraintTop_toTopOf="@id/label_sleep_goal"
+            app:layout_constraintBottom_toBottomOf="@id/label_sleep_goal"
             app:layout_constraintEnd_toEndOf="parent" />
 
     </androidx.constraintlayout.widget.ConstraintLayout>

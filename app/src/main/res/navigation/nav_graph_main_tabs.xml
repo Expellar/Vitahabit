@@ -208,9 +208,17 @@
         android:name="com.example.sleeptrackermealplan.MealPlanProgressFragment"
         android:label="Meal Plan Progress"
         tools:layout="@layout/fragment_meal_plan_progress">
+
+        <!-- This is the existing action you already have -->
         <action
             android:id="@+id/action_mealPlanProgressFragment_to_foodSelectionFragment"
             app:destination="@id/foodSelectionFragment" />
+
+        <!-- ADD THIS NEW ACTION BELOW -->
+        <action
+            android:id="@+id/action_mealPlanProgressFragment_to_nav_meal_plan"
+            app:destination="@id/nav_meal_plan" />
+
     </fragment>
 
     <fragment

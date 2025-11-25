@@ -1,5 +1,6 @@
 package com.example.sleeptrackermealplan
 
+import android.content.Context
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
@@ -10,7 +11,6 @@ import com.example.sleeptrackermealplan.databinding.FragmentNotificationSettings
 
 class NotificationSettingsFragment : Fragment() {
 
-    // Using view binding to safely access views
     private var _binding: FragmentNotificationSettingsBinding? = null
     private val binding get() = _binding!!
 
@@ -18,7 +18,6 @@ class NotificationSettingsFragment : Fragment() {
         inflater: LayoutInflater, container: ViewGroup?,
         savedInstanceState: Bundle?
     ): View {
-        // Inflate the layout for this fragment
         _binding = FragmentNotificationSettingsBinding.inflate(inflater, container, false)
         return binding.root
     }
@@ -26,19 +25,25 @@ class NotificationSettingsFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        // Set up the click listener for the back button
-        binding.imageBack.setOnClickListener {
-            // Navigate up to the previous screen in the back stack (SettingsFragment)
-            findNavController().navigateUp()
+        binding.imageBack.setOnClickListener { findNavController().navigateUp() }
+
+        // 1. Load Saved Preferences
+        val prefs = requireContext().getSharedPreferences("AppSettings", Context.MODE_PRIVATE)
+        binding.switchBedtimeReminders.isChecked = prefs.getBoolean("notif_bedtime", true)
+        binding.switchMealReminders.isChecked = prefs.getBoolean("notif_meal", true)
+
+        // 2. Save Changes Listener
+        binding.switchBedtimeReminders.setOnCheckedChangeListener { _, isChecked ->
+            prefs.edit().putBoolean("notif_bedtime", isChecked).apply()
         }
 
-        // TODO: Add listeners for switches here, for example:
-
+        binding.switchMealReminders.setOnCheckedChangeListener { _, isChecked ->
+            prefs.edit().putBoolean("notif_meal", isChecked).apply()
+        }
     }
 
     override fun onDestroyView() {
         super.onDestroyView()
-        // Clean up the binding instance to prevent memory leaks
         _binding = null
     }
 }

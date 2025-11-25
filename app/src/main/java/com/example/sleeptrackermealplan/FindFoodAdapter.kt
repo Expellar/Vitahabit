@@ -6,10 +6,9 @@ import android.view.LayoutInflater
 import android.view.ViewGroup
 import androidx.recyclerview.widget.RecyclerView
 import com.bumptech.glide.Glide
-import com.bumptech.glide.load.resource.drawable.DrawableTransitionOptions
+import com.bumptech.glide.load.engine.DiskCacheStrategy
 import com.example.sleeptrackermealplan.databinding.ItemFindFoodCardBinding
 
-// Updated Data Class: Now holds a list of URLs instead of one Resource ID
 data class FindFoodItem(
     val mealType: String,
     val imageUrls: List<String> = emptyList()
@@ -33,7 +32,6 @@ class FindFoodAdapter(
 
     override fun getItemCount() = items.size
 
-    // Helper to update data when it loads from Firebase
     fun updateData(newItems: List<FindFoodItem>) {
         items = newItems
         notifyDataSetChanged()
@@ -51,16 +49,15 @@ class FindFoodAdapter(
 
         fun bind(item: FindFoodItem) {
             binding.textMealType.text = item.mealType
-            imageList = item.imageUrls.filter { it.isNotBlank() } // Safety check
+            imageList = item.imageUrls.filter { it.isNotBlank() }
 
-            // Stop any previous slideshows to prevent glitches
             stopSlideshow()
 
             if (imageList.isNotEmpty()) {
-                // Start the "Screen Saver"
+                // Start the slideshow immediately with the first image
+                loadImage(imageList[0], false) // False = no animation for first load
                 startSlideshow()
             } else {
-                // Fallback if no images
                 binding.imageMealType.setImageResource(R.drawable.palceholder)
             }
 
@@ -70,42 +67,50 @@ class FindFoodAdapter(
         }
 
         private fun startSlideshow() {
-            // Define the work to be done
             slideshowRunnable = object : Runnable {
                 override fun run() {
-                    if (imageList.isNotEmpty()) {
-                        val url = imageList[currentImageIndex]
-
-                        // Load image with a smooth crossfade animation
-                        Glide.with(binding.root.context)
-                            .load(url)
-                            .transition(DrawableTransitionOptions.withCrossFade(1000)) // 1 second fade
-                            .centerCrop()
-                            .placeholder(R.drawable.palceholder)
-                            .into(binding.imageMealType)
-
-                        // Move to next image index (loop back to 0 if at end)
+                    if (imageList.size > 1) {
                         currentImageIndex = (currentImageIndex + 1) % imageList.size
+                        loadImage(imageList[currentImageIndex], true) // True = animate
 
-                        // Repeat this runnable after 4 seconds (4000ms)
+                        // Schedule next slide in 4 seconds
                         handler.postDelayed(this, 4000)
                     }
                 }
             }
-            // Start immediately
-            slideshowRunnable?.run()
+            // Start the timer for the *next* slide
+            handler.postDelayed(slideshowRunnable!!, 4000)
+        }
+
+        private fun loadImage(url: String, animate: Boolean) {
+            if (animate) {
+                // 1. Load the new image into a temporary target
+                Glide.with(binding.root.context)
+                    .load(url)
+                    .diskCacheStrategy(DiskCacheStrategy.ALL) // Ensure it caches
+                    .centerCrop()
+                    .into(object : com.bumptech.glide.request.target.CustomTarget<android.graphics.drawable.Drawable>() {
+                        override fun onResourceReady(resource: android.graphics.drawable.Drawable, transition: com.bumptech.glide.request.transition.Transition<in android.graphics.drawable.Drawable>?) {
+                            // 2. Perform manual crossfade
+                            binding.imageMealType.animate().alpha(0f).setDuration(300).withEndAction {
+                                binding.imageMealType.setImageDrawable(resource)
+                                binding.imageMealType.animate().alpha(1f).setDuration(300).start()
+                            }.start()
+                        }
+                        override fun onLoadCleared(placeholder: android.graphics.drawable.Drawable?) {}
+                    })
+            } else {
+                // Just load directly (first load)
+                Glide.with(binding.root.context)
+                    .load(url)
+                    .centerCrop()
+                    .placeholder(R.drawable.palceholder)
+                    .into(binding.imageMealType)
+            }
         }
 
         private fun stopSlideshow() {
             slideshowRunnable?.let { handler.removeCallbacks(it) }
         }
-    }
-
-    // Important: Stop animation when view is recycled to save memory
-    override fun onViewRecycled(holder: FindFoodViewHolder) {
-        super.onViewRecycled(holder)
-        // We need to expose a stop method or handle it internally.
-        // Since 'stopSlideshow' is private, we rely on 'bind' calling it first.
-        // Ideally, we would call holder.stopSlideshow() here if we made it public.
     }
 }

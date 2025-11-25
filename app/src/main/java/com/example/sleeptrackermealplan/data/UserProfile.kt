@@ -10,6 +10,11 @@ data class UserProfile(
     val avatarUrl: String = "",
     val postsCount: Int = 0,
     val likesCount: Int = 0,
+
+    // --- NEW FIELDS ---
+    val gender: String = "Not Specified",
+    val birthdate: String = "--/--/--",
+    val dailyCalories: Int = 2000,
     val sleepGoalHours: Double = 8.0,
 
     val unlockedAchievements: Map<String, Boolean> = emptyMap()

@@ -4,7 +4,7 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import androidx.core.os.bundleOf // <-- NEW IMPORT
+import androidx.core.os.bundleOf
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
 import androidx.fragment.app.viewModels
@@ -42,19 +42,12 @@ class LibraryFragment : Fragment() {
     private fun setupNavigation() {
         binding.viewProfileButton.setOnClickListener { findNavController().navigate(R.id.action_library_to_profile) }
         binding.communityCard.setOnClickListener { findNavController().navigate(R.id.action_library_to_community) }
-        binding.rankingCard.setOnClickListener { findNavController().navigate(R.id.action_library_to_ranking) }
+        // Ranking/Achievement listener removed
     }
 
-    // --- THIS FUNCTION IS NOW UPDATED ---
     private fun setupArticleRecyclerView() {
         articleAdapter = ArticleAdapter { article ->
-            // This 'article' object is the one the user clicked on.
-
-            // --- THIS IS THE FIX ---
-            // We create a "bundle" to pass the selected article to the next screen.
             val bundle = bundleOf("selectedArticle" to article)
-
-            // Now we navigate AND pass the bundle
             findNavController().navigate(R.id.action_library_to_articleDetail, bundle)
         }
         binding.articlesRecyclerview.apply {

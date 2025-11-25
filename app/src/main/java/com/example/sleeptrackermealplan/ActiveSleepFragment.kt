@@ -1,8 +1,11 @@
 package com.example.sleeptrackermealplan
 
+import android.content.Context
 import android.graphics.PorterDuff
 import android.media.MediaPlayer
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -21,7 +24,9 @@ import com.google.firebase.auth.ktx.auth
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.ktx.Firebase
 import kotlinx.coroutines.launch
+import java.util.Calendar
 import java.util.Date
+import java.util.Locale
 
 class ActiveSleepFragment : Fragment() {
 
@@ -29,6 +34,10 @@ class ActiveSleepFragment : Fragment() {
     private val binding get() = _binding!!
 
     private var startTime: Date? = null
+
+    // Timer Logic
+    private val handler = Handler(Looper.getMainLooper())
+    private lateinit var timerRunnable: Runnable
 
     // Audio Player
     private var mediaPlayer: MediaPlayer? = null
@@ -50,10 +59,50 @@ class ActiveSleepFragment : Fragment() {
         binding.textPlayDuration.setOnClickListener { showDurationMenu(it) }
 
         setupSoundClicks()
+
+        // --- NEW: Load the Alarm Time from Settings ---
+        loadSavedAlarmTime()
+
+        startTimer()
+    }
+
+    private fun loadSavedAlarmTime() {
+        val sharedPrefs = requireContext().getSharedPreferences("AlarmPrefs", Context.MODE_PRIVATE)
+        val savedHour = sharedPrefs.getInt("ALARM_HOUR", 6) // Default 6
+        val savedMinute = sharedPrefs.getInt("ALARM_MINUTE", 30) // Default 30
+
+        val calendar = Calendar.getInstance()
+        calendar.set(Calendar.HOUR_OF_DAY, savedHour)
+        calendar.set(Calendar.MINUTE, savedMinute)
+
+        val format = java.text.SimpleDateFormat("hh:mm a", Locale.getDefault())
+        binding.textWakeTime.text = format.format(calendar.time)
+    }
+
+    private fun startTimer() {
+        timerRunnable = object : Runnable {
+            override fun run() {
+                val current = Date()
+                val start = startTime ?: return
+
+                val diff = current.time - start.time
+                val seconds = (diff / 1000) % 60
+                val minutes = (diff / (1000 * 60)) % 60
+                val hours = (diff / (1000 * 60 * 60))
+
+                binding.textSleepTimer.text = String.format(Locale.getDefault(), "%02d:%02d:%02d", hours, minutes, seconds)
+
+                handler.postDelayed(this, 1000)
+            }
+        }
+        handler.post(timerRunnable)
+    }
+
+    private fun stopTimer() {
+        handler.removeCallbacks(timerRunnable)
     }
 
     private fun setupSoundClicks() {
-        // Map the layout to the sound file and name
         val options = listOf(
             Triple(binding.optionNature, R.raw.nature, "Nature"),
             Triple(binding.optionRain, R.raw.rain, "Rain"),
@@ -64,23 +113,17 @@ class ActiveSleepFragment : Fragment() {
 
         for ((layout, rawResId, name) in options) {
             layout.setOnClickListener {
-                // 1. Update UI Highlight
                 highlightSelectedSound(layout)
-
-                // 2. Update Title
                 binding.textSoundName.text = "$name · Relax"
-
-                // 3. Play Sound
                 playSound(rawResId)
             }
         }
     }
 
     private fun highlightSelectedSound(newSelection: LinearLayout) {
-        val orange = ContextCompat.getColor(requireContext(), R.color.orange) // Or #F0A837
-        val grey = ContextCompat.getColor(requireContext(), android.R.color.darker_gray) // Or #AEAEB2
+        val orange = ContextCompat.getColor(requireContext(), R.color.orange)
+        val grey = ContextCompat.getColor(requireContext(), android.R.color.darker_gray)
 
-        // Reset previous selection to grey
         selectedSoundLayout?.let {
             val icon = it.getChildAt(0) as ImageView
             val text = it.getChildAt(1) as TextView
@@ -88,7 +131,6 @@ class ActiveSleepFragment : Fragment() {
             text.setTextColor(grey)
         }
 
-        // Set new selection to orange
         val newIcon = newSelection.getChildAt(0) as ImageView
         val newText = newSelection.getChildAt(1) as TextView
         newIcon.setColorFilter(orange, PorterDuff.Mode.SRC_IN)
@@ -98,10 +140,7 @@ class ActiveSleepFragment : Fragment() {
     }
 
     private fun playSound(resId: Int) {
-        // Stop previous sound if playing
         stopSound()
-
-        // Create and start new sound
         mediaPlayer = MediaPlayer.create(requireContext(), resId)
         mediaPlayer?.isLooping = true
         mediaPlayer?.start()
@@ -122,14 +161,14 @@ class ActiveSleepFragment : Fragment() {
 
         popup.setOnMenuItemClickListener { item ->
             binding.textPlayDuration.text = "Play for ${item.title}"
-            // Logic to stop timer would go here
             true
         }
         popup.show()
     }
 
     private fun stopSleepingAndSave() {
-        stopSound() // Stop music
+        stopSound()
+        stopTimer()
 
         val endTime = Date()
         val start = startTime ?: return
@@ -153,10 +192,10 @@ class ActiveSleepFragment : Fragment() {
                     db.collection("users").document(userId)
                         .collection("sleepSessions")
                         .add(session)
-                    Toast.makeText(context, "Sleep saved: ${String.format("%.1f", durationHours)} hrs", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(context, "Sleep saved", Toast.LENGTH_SHORT).show()
                     findNavController().popBackStack()
                 } catch (e: Exception) {
-                    Toast.makeText(context, "Error saving sleep", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(context, "Error saving", Toast.LENGTH_SHORT).show()
                 }
             }
         }
@@ -164,7 +203,8 @@ class ActiveSleepFragment : Fragment() {
 
     override fun onDestroyView() {
         super.onDestroyView()
-        stopSound() // Ensure sound stops when leaving screen
+        stopSound()
+        stopTimer()
         _binding = null
     }
 }

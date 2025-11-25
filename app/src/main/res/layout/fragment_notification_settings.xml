@@ -8,7 +8,6 @@
     android:fitsSystemWindows="true"
     tools:context=".NotificationSettingsFragment">
 
-    <!-- Header / Toolbar -->
     <ImageView
         android:id="@+id/image_back"
         android:layout_width="wrap_content"
@@ -46,7 +45,6 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@id/text_title_notifications" />
 
-    <!-- Notifications Card -->
     <androidx.constraintlayout.widget.ConstraintLayout
         android:id="@+id/container_notifications"
         android:layout_width="0dp"
@@ -54,11 +52,11 @@
         android:layout_marginHorizontal="16dp"
         android:layout_marginTop="16dp"
         android:background="@drawable/bg_settings_container"
+        android:paddingBottom="16dp"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@id/divider_header">
 
-        <!-- Bedtime Reminders Row -->
         <TextView
             android:id="@+id/label_bedtime_reminders"
             android:layout_width="0dp"
@@ -93,7 +91,6 @@
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toBottomOf="@id/switch_bedtime_reminders" />
 
-        <!-- Meal Reminders Row -->
         <TextView
             android:id="@+id/label_meal_reminders"
             android:layout_width="0dp"
@@ -116,41 +113,6 @@
             android:checked="true"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintTop_toBottomOf="@id/divider_1" />
-
-        <View
-            android:id="@+id/divider_2"
-            android:layout_width="0dp"
-            android:layout_height="1dp"
-            android:layout_marginStart="16dp"
-            android:layout_marginTop="16dp"
-            android:background="#505050"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@id/switch_meal_reminders" />
-
-        <!-- Progress Updates Row -->
-        <TextView
-            android:id="@+id/label_progress_updates"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="16dp"
-            android:text="Progress Updates"
-            android:textColor="@android:color/white"
-            android:textSize="16sp"
-            app:layout_constraintBottom_toBottomOf="@id/switch_progress_updates"
-            app:layout_constraintEnd_toStartOf="@id/switch_progress_updates"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toTopOf="@id/switch_progress_updates" />
-
-        <com.google.android.material.switchmaterial.SwitchMaterial
-            android:id="@+id/switch_progress_updates"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginVertical="16dp"
-            android:layout_marginEnd="16dp"
-            app:layout_constraintBottom_toBottomOf="parent"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintTop_toBottomOf="@id/divider_2" />
 
     </androidx.constraintlayout.widget.ConstraintLayout>
 
