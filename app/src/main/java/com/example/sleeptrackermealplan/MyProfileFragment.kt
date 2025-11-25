@@ -64,9 +64,6 @@ class MyProfileFragment : Fragment() {
                         .into(binding.profileImage)
                 }
 
-                binding.followingCount.text = "10"
-                binding.followerCount.text = "50"
-
                 binding.valueGender.text = it.gender
                 binding.valueBirthdate.text = it.birthdate
                 binding.valueCalories.text = "${it.dailyCalories} kcal"

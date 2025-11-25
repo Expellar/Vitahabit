@@ -26,9 +26,7 @@ class SignUpStepIntakeFragment : Fragment() {
         binding.editTextCalories.doAfterTextChanged {
             viewModel.dailyCalories = it.toString().toIntOrNull()
         }
-        binding.editTextProtein.doAfterTextChanged {
-            viewModel.dailyProtein = it.toString().toIntOrNull()
-        }
+
     }
 
     override fun onDestroyView() {
