@@ -21,4 +21,5 @@ dependencyResolutionManagement {
 
 rootProject.name = "SleepTracker&MealPlan"
 include(":app")
+
  
